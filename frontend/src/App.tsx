@@ -1,0 +1,54 @@
+import { Routes, Route } from "react-router-dom";
+
+import ProtectedRoute from "@/features/utils/ProtectedRoute";
+import Layout from "@/features/utils/Layout";
+import LoadingScreen from "@/features/utils/LoadingScreen";
+import Home from "@/pages/Home";
+import Profile from "@/pages/Profile";
+import Recipes from "@/pages/Recipes";
+import SingleRecipe from "@/pages/SingleRecipe";
+import CommunityCookbook from "@/pages/CommunityCookbook";
+import { useCheckSessionQuery } from "@/api/apiSlice";
+import { useDispatch } from "react-redux";
+import { setCredentials } from "@/features/user/authSlice";
+import { useEffect, useState } from "react";
+
+function App() {
+  const dispatch = useDispatch();
+
+  const { data: sessionData, isSuccess, isLoading } = useCheckSessionQuery();
+
+  const [isAuthReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    if (isSuccess && sessionData?.data) {
+      dispatch(setCredentials(sessionData.data));
+      console.log("Check session called!");
+    }
+
+    if (isSuccess || !isLoading) {
+      setAuthReady(true);
+    }
+  }, [sessionData, dispatch, isSuccess, isLoading]);
+
+  if (isLoading || !isAuthReady) {
+    return <LoadingScreen />;
+  }
+
+  return (
+    <Routes>
+      <Route path="/" element={<Layout />}>
+        <Route index element={<Home />} />
+
+        <Route path="recipes" element={<Recipes />}/>
+        <Route path="recipes/:recipeId" element={<SingleRecipe />} />
+        <Route path="cookbook" element={<CommunityCookbook />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path=":userId" element={<Profile />} />
+        </Route>
+      </Route>
+    </Routes>
+  );
+}
+
+export default App;

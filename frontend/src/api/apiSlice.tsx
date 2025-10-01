@@ -1,0 +1,165 @@
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+
+import type {
+  AuthenticationResponse,
+  UserMutationResponse,
+  LoginUser,
+} from "@/types/users.d";
+
+import type {
+  RecipeMutationResponse,
+  GetTagsResponse,
+  GetCuisinesResponse,
+  GetRecipesResponse,
+  GetRecipeByIdResponse,
+  AddRating,
+  AddComment,
+  SetFavorite,
+} from "@/types/recipes.d";
+
+export const apiSlice = createApi({
+  reducerPath: "api",
+  baseQuery: fetchBaseQuery({
+    baseUrl: "http://localhost/foodFusionCommunity/backend/public",
+    credentials: "include",
+  }),
+  tagTypes: ["User", "Recipe"],
+
+  endpoints: (builder) => ({
+    /* --------------- Users Endpoint ------------------------*/
+    checkSession: builder.query<AuthenticationResponse, void>({
+      query: () => "checkSession.php",
+      providesTags: ["User"],
+    }),
+    registerUser: builder.mutation<AuthenticationResponse, FormData>({
+      query: (formData) => ({
+        url: "register.php",
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: ["User"],
+    }),
+    loginUser: builder.mutation<AuthenticationResponse, LoginUser>({
+      query: (formData) => ({
+        url: "login.php",
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: ["User"],
+    }),
+    logoutUser: builder.mutation<UserMutationResponse, void>({
+      query: () => ({
+        url: "logout.php",
+        method: "POST",
+      }),
+      invalidatesTags: ["User"],
+    }),
+    updateProfile: builder.mutation<AuthenticationResponse, FormData>({
+      query: (user) => ({
+        url: "updateProfile.php",
+        method: "POST",
+        body: user,
+      }),
+      invalidatesTags: ["User", "Recipe"],
+    }),
+
+    /* --------------- Recipes Endpoint ------------------------*/
+    getTags: builder.query<GetTagsResponse, void>({
+      query: () => "getTags.php",
+    }),
+    getCuisines: builder.query<GetCuisinesResponse, void>({
+      query: () => "getCuisines.php",
+    }),
+    addRecipe: builder.mutation<RecipeMutationResponse, FormData>({
+      query: (formData) => ({
+        url: "addRecipe.php",
+        method: "post",
+        body: formData,
+      }),
+      invalidatesTags: ["Recipe"],
+    }),
+    getRecipes: builder.query<GetRecipesResponse, void>({
+      query: () => "getRecipes.php",
+      providesTags: ["Recipe"],
+    }),
+    editRecipe: builder.mutation<RecipeMutationResponse, FormData>({
+      query: (formData) => ({
+        url: "updateRecipe.php",
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: ["Recipe"],
+    }),
+    deleteRecipe: builder.mutation<RecipeMutationResponse, string>({
+      query: (recipeId) => ({
+        url: "deleteRecipe.php",
+        method: "POST",
+        body: { recipeId },
+      }),
+      invalidatesTags: ["Recipe"],
+    }),
+    getRecipeById: builder.query<GetRecipeByIdResponse, string>({
+      query: (recipeId) => `getRecipeById.php?recipeId=${recipeId}`,
+      providesTags: ["Recipe"],
+    }),
+    getSavedRecipes: builder.query<GetRecipesResponse, string>({
+      query: (userId) => `getSavedRecipes.php?userId=${userId}`,
+      providesTags: ["Recipe"],
+    }),
+    /* --------------- Rating Endpoint ------------------------*/
+    addRating: builder.mutation<RecipeMutationResponse, AddRating>({
+      query: (rating) => ({
+        url: "addRating.php",
+        method: "POST",
+        body: rating,
+      }),
+      invalidatesTags: ["Recipe"],
+    }),
+    /* --------------- Comment Endpoint ------------------------*/
+    addComment: builder.mutation<RecipeMutationResponse, AddComment>({
+      query: (comment) => ({
+        url: "addComment.php",
+        method: "POST",
+        body: comment,
+      }),
+      invalidatesTags: ["Recipe"],
+    }),
+    /* --------------- Set and Unset Favorite Endpoint ------------------------*/
+    setFavorite: builder.mutation<RecipeMutationResponse, SetFavorite>({
+      query: (favorite) => ({
+        url: "setFavorite.php",
+        method: "POST",
+        body: favorite,
+      }),
+      invalidatesTags: ['Recipe'],
+    }),
+    unSetFavorite: builder.mutation<RecipeMutationResponse, SetFavorite>({
+      query: (favorite) => ({
+        url: "unSetFavorite.php",
+        method: "POST",
+        body: favorite,
+      }),
+      invalidatesTags: ['Recipe'],
+    }),
+  }),
+});
+
+export const {
+  useCheckSessionQuery,
+  useRegisterUserMutation,
+  useLoginUserMutation,
+  useLogoutUserMutation,
+  useUpdateProfileMutation,
+  useGetTagsQuery,
+  useGetCuisinesQuery,
+  useAddRecipeMutation,
+  useGetRecipesQuery,
+  useEditRecipeMutation,
+  useDeleteRecipeMutation,
+  useGetRecipeByIdQuery,
+  useGetSavedRecipesQuery,
+  useAddRatingMutation,
+  useAddCommentMutation,
+  useSetFavoriteMutation,
+  useUnSetFavoriteMutation,
+} = apiSlice;
