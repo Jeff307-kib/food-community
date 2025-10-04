@@ -1,4 +1,4 @@
-import { StarIcon, Clock, Users, Bookmark, MoreVertical } from "lucide-react";
+import { StarIcon, Clock, Users, Bookmark, MoreVertical,Pencil, Trash } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -97,45 +97,58 @@ const RecipeCard = ({ recipe, user }: RecipeCardProps) => {
 
         {/* More Actions Popover */}
         {recipe.user.id === user.id && (
-          <Popover>
-            <PopoverTrigger asChild>
-              <button className="absolute top-2 right-10 bg-white/80 hover:bg-white rounded-full p-1 shadow cursor-pointer">
-                <MoreVertical className="w-5 h-5 text-gray-700" />
+        <Popover>
+          <PopoverTrigger asChild>
+            {/* The absolute positioning and styling from your recipe card */}
+            <button className="absolute top-2 right-10 bg-white/80 hover:bg-white rounded-full p-1 shadow cursor-pointer z-10">
+              <MoreVertical className="w-5 h-5 text-gray-700" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent 
+            align="end" // Align to the right of the trigger
+            className="w-32 p-2 z-20" // Matches your desired styling
+          >
+            <div className="flex flex-col space-y-2">
+              
+              {/* EDIT Button */}
+              <button
+                className="text-left text-sm text-gray-700 hover:text-food flex items-center gap-2 px-2 py-1 rounded-sm hover:bg-gray-50 transition-colors"
+                onClick={handleEdit}
+              >
+                <Pencil className="h-4 w-4" /> Edit
               </button>
-            </PopoverTrigger>
-            <PopoverContent className="w-32 p-2">
-              <div className="flex flex-col space-y-2">
-                <button
-                  className="text-left text-sm text-gray-700 hover:text-food"
-                  onClick={handleEdit}
-                >
-                  Edit
-                </button>
-                <AlertDialog>
-                  <AlertDialogTrigger className="text-left text-sm text-red-600 hover:text-red-700">
-                    Delete
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>
-                        Are you absolutely sure?
-                      </AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This action cannot be undone. This will permanently
-                        delete and remove your data from our servers.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleDelete}>
-                        Continue
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-            </PopoverContent>
-          </Popover>
+
+              {/* DELETE Button with AlertDialog */}
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <button 
+                    className="text-left text-sm text-red-600 hover:text-red-700 flex items-center gap-2 px-2 py-1 rounded-sm hover:bg-red-50 transition-colors"
+                    // Prevent Popover from closing when clicking the trigger to open the Dialog
+                    onMouseDown={(e) => e.preventDefault()}
+                  >
+                    <Trash className="h-4 w-4" /> Delete
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This action cannot be undone. This will permanently
+                      delete the post and remove its data from our servers.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete}>
+                      Continue
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
+            </div>
+          </PopoverContent>
+        </Popover>
         )}
 
         {/* Save Button (Bookmark Icon Only) */}

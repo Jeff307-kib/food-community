@@ -202,7 +202,12 @@ export default function RecipeModal({
       setOpen(false);
     } catch (err) {
       console.error(err);
-      setFormError("Something went wrong!");
+      if (err && typeof err === "object" && "data" in err) {
+        const typedErr = err as { data?: { error?: string } };
+        setFormError(typedErr.data?.error || "Something went wrong!");
+      } else {
+        setFormError("Something went wrong!");
+      }
     }
   };
 
