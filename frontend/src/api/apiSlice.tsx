@@ -20,6 +20,9 @@ import type {
 import type {
   GetCookbookResponse,
   CookbookMutationResponse,
+  GetCookbookByIdResponse,
+  GetResourceResponse,
+  GetResourceById,
 } from "@/types/cookbook";
 
 export const apiSlice = createApi({
@@ -28,7 +31,7 @@ export const apiSlice = createApi({
     baseUrl: "http://localhost/foodFusionCommunity/backend/public",
     credentials: "include",
   }),
-  tagTypes: ["User", "Recipe", "Cookbook"],
+  tagTypes: ["User", "Recipe", "Cookbook", "Resource"],
 
   endpoints: (builder) => ({
     /* --------------- Users Endpoint ------------------------*/
@@ -175,7 +178,21 @@ export const apiSlice = createApi({
         body: { postId },
       }),
       invalidatesTags: ["Cookbook"],
-    })
+    }),
+    getCookbookPostById: builder.query<GetCookbookByIdResponse, string>({
+      query: (postId) => `getCookbookPostById.php?postId=${postId}`,
+      providesTags: ['Cookbook'],
+    }),
+
+    /* --------------- Resources Endpoint ------------------------*/
+    getCulinaryResources: builder.query<GetResourceResponse, void>({
+      query: () => 'getCulinaryResources.php',
+      providesTags: ["Resource"],
+    }),
+    getCulinaryResourceById: builder.query<GetResourceById, string>({
+      query: (resourceId) => `getCulinaryResourceById.php?resourceId=${resourceId}`,
+      providesTags: ["Resource"],
+    }),
   }),
 });
 
@@ -202,4 +219,8 @@ export const {
   useAddCookbookPostMutation,
   useEditCookbookPostMutation,
   useDeleteCookbookPostMutation,
+  useGetCookbookPostByIdQuery,
+
+  useGetCulinaryResourcesQuery,
+  useGetCulinaryResourceByIdQuery,
 } = apiSlice;

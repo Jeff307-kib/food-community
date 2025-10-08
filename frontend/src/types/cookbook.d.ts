@@ -4,12 +4,12 @@ export interface Cookbook {
   id: string;
   title: string;
   content: string;
-  created_at: string,
-  updated_at: string,
-  post_type: string,
-  reaction: number,
-  user: User,
-  comments: CookbookComment [] | []
+  created_at: string;
+  updated_at: string;
+  post_type: string;
+  reaction: number;
+  user: User;
+  comments: CookbookComment[] | [];
 }
 
 export interface CookbookComment {
@@ -28,5 +28,39 @@ export interface CookbookMutationResponse {
 export interface GetCookbookResponse {
   success: boolean;
   message: string;
-  data: Cookbook [] | []
+  data: Cookbook[] | [];
+}
+
+export interface GetCookbookByIdResponse {
+  success: boolean;
+  message: string;
+  data: Cookbook;
+}
+
+export interface ResourceStep {
+  title: string;
+  text: string;
+  image?: string | null;
+  video?: string | null;
+}
+
+export interface Resource {
+  id: string;
+  title: string;
+  type: string;
+  banner_image: string;
+  published_at: string;
+  steps: string;
+}
+
+export interface GetResourceResponse {
+  success: boolean;
+  message: string;
+  data: Resource[] | [];
+}
+
+export interface GetResourceById {
+  success: boolean;
+  message: string;
+  data: Resource;
 }

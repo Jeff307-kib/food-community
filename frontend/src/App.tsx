@@ -8,6 +8,9 @@ import Profile from "@/pages/Profile";
 import Recipes from "@/pages/Recipes";
 import SingleRecipe from "@/pages/SingleRecipe";
 import CommunityCookbook from "@/pages/CommunityCookbook";
+import SinglePost from "@/pages/SinglePost";
+import CulinaryResource from "@/pages/CulinaryResource";
+import SingleCulinaryResource from "./pages/SingleCulinaryResource";
 import { useCheckSessionQuery } from "@/api/apiSlice";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "@/features/user/authSlice";
@@ -43,6 +46,10 @@ function App() {
         <Route path="recipes" element={<Recipes />}/>
         <Route path="recipes/:recipeId" element={<SingleRecipe />} />
         <Route path="cookbook" element={<CommunityCookbook />} />
+        <Route path="cookbook/:postId" element={<SinglePost />} />
+        <Route path="culinaryResource" element={<CulinaryResource />}/>
+        <Route path="culinaryResource/:resourceId" element={<SingleCulinaryResource />}/>
+
         <Route element={<ProtectedRoute />}>
           <Route path=":userId" element={<Profile />} />
         </Route>

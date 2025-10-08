@@ -30,12 +30,14 @@ import type { Cookbook } from "@/types/cookbook.d";
 import type { RootState } from "@/app/store";
 import EditPostModal from "@/features/cookbook/EditPostModal";
 import { useDeleteCookbookPostMutation } from "@/api/apiSlice";
+import { useNavigate } from "react-router-dom";
 
 interface PostCardProps {
   post: Cookbook;
 }
 
 const PostCard = ({ post }: PostCardProps) => {
+  const navigate = useNavigate();
   const backendURL = "http://localhost/foodFusionCommunity/backend/public/";
   const { user } = useSelector((state: RootState) => state.auth);
 
@@ -110,7 +112,7 @@ const PostCard = ({ post }: PostCardProps) => {
 
         {/* Title with Tooltip */}
         <Tooltip>
-          <TooltipTrigger className="flex-grow min-w-0">
+          <TooltipTrigger className="flex-grow min-w-0" onClick={() => navigate(`/cookbook/${post.id}`)}>
             <h2 className="text-lg font-bold truncate text-left cursor-pointer">
               {post.title}
             </h2>

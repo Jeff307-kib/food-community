@@ -121,7 +121,7 @@ export default function HeaderNav() {
                       science.
                     </ListItem>
                     <ListItem
-                      to="/resources/culinary"
+                      to="/culinaryResource"
                       title="Culinary Resources"
                     >
                       Explore kitchen tools, ingredient guides, and meal

@@ -98,7 +98,8 @@ class CookbookController
         }
     }
 
-    function deletePost() {
+    function deletePost()
+    {
         $data = json_decode(file_get_contents("php://input"), true);
 
         if (empty($data['postId'])) {
@@ -116,7 +117,93 @@ class CookbookController
                 'success' => true,
                 'message' => 'Post deleted successfully!',
             ]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Unexpected Error occured: ' . $e->getMessage()]);
+        }
+    }
 
+    function getCookbookPostByPost()
+    {
+        if (!isset($_GET['postId'])) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Missing Post Id!']);
+            return;
+        }
+
+        try {
+            $postId = $_GET['postId'];
+
+            $post = $this->cookbook->getPostById($postId);
+
+            $user = $this->user->fetchUserById($post['user_id']);
+            $comments = $this->cookbook->getComments($postId);
+
+            unset($post['user_id']);
+            $post['user'] = $user;
+            $post['comments'] = $comments;
+
+            echo json_encode([
+                'success' => true,
+                'message' => "Post fetched Successfully!",
+                'data' => $post,
+            ]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Unexpected Error occured: ' . $e->getMessage()]);
+        }
+    }
+
+    function getCulinaryResources()
+    {
+        try {
+            $resources = $this->cookbook->getResources("Culinary");
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Resources Fetched Successfully!',
+                'data' => $resources,
+            ]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Unexpected Error occured: ' . $e->getMessage()]);
+        }
+    }
+
+    function getEducationalResources()
+    {
+        try {
+            $resources = $this->cookbook->getResources("Educational");
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Resources Fetched Successfully!',
+                'data' => $resources,
+            ]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Unexpected Error occured: ' . $e->getMessage()]);
+        }
+    }
+
+    function getCulinaryResourceById()
+    {
+        if (!isset($_GET['resourceId'])) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Missing Post Id!']);
+            return;
+        }
+
+        try {
+            $resourceId = $_GET['resourceId'];
+
+            $resource = $this->cookbook->getCulinaryResourceById($resourceId);
+
+            echo json_encode([
+                'success' => true,
+                'message' => "Resource fetched Successfully!",
+                'data' => $resource,
+            ]);
         } catch (Exception $e) {
             http_response_code(500);
             echo json_encode(['error' => 'Unexpected Error occured: ' . $e->getMessage()]);
