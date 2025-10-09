@@ -23,6 +23,7 @@ import type {
   GetCookbookByIdResponse,
   GetResourceResponse,
   GetResourceById,
+  GetCookbookCommentResponse,
 } from "@/types/cookbook";
 
 export const apiSlice = createApi({
@@ -69,6 +70,14 @@ export const apiSlice = createApi({
         body: user,
       }),
       invalidatesTags: ["User", "Recipe"],
+    }),
+    changePassword: builder.mutation<UserMutationResponse, FormData>({
+      query: (formData) => ({
+        url: 'changePassword.php',
+        method: 'POST',
+        body: formData,
+      }),
+      invalidatesTags: ['User'],
     }),
 
     /* --------------- Recipes Endpoint ------------------------*/
@@ -132,6 +141,22 @@ export const apiSlice = createApi({
       }),
       invalidatesTags: ["Recipe"],
     }),
+    editComment: builder.mutation<RecipeMutationResponse, FormData>({
+      query: (formData) => ({
+        url: 'editComment.php',
+        method: 'POST',
+        body: formData,
+      }),
+      invalidatesTags: ["Recipe"],
+    }),
+    deleteComment: builder.mutation({
+      query: (commentId) => ({
+        url: 'deleteComment.php',
+        method: 'POST',
+        body: commentId,
+      }),
+      invalidatesTags: ['Recipe'],
+    }),
     /* --------------- Set and Unset Favorite Endpoint ------------------------*/
     setFavorite: builder.mutation<RecipeMutationResponse, SetFavorite>({
       query: (favorite) => ({
@@ -183,6 +208,50 @@ export const apiSlice = createApi({
       query: (postId) => `getCookbookPostById.php?postId=${postId}`,
       providesTags: ['Cookbook'],
     }),
+    addCookbookComment: builder.mutation<CookbookMutationResponse, FormData>({
+      query: (formData) => ({
+        url: 'addCookbookComment.php',
+        method: 'POST',
+        body: formData,
+      }),
+      invalidatesTags: ["Cookbook"],
+    }),
+    getCookbookComments: builder.query<GetCookbookCommentResponse, string>({
+      query: (postId) => `getCookbookComments.php?postId=${postId}` ,
+      providesTags: ["Cookbook"],
+    }),
+    editCookbookComment: builder.mutation<CookbookMutationResponse, FormData>({
+      query: (formData) => ({
+        url: 'editCookbookComment.php',
+        method: 'POST',
+        body: formData,
+      }),
+      invalidatesTags: ["Cookbook"],
+    }),
+    deleteCookbookComment: builder.mutation<CookbookMutationResponse, string>({
+      query: (commentId) => ({
+        url: 'deleteCookbookComment.php',
+        method: 'POST',
+        body: {commentId},
+      }),
+      invalidatesTags: ['Cookbook'],
+    }),
+    giveReaction:builder.mutation<CookbookMutationResponse, FormData>({
+      query: (formData) => ({
+        url: 'giveReaction.php',
+        method: 'POST',
+        body: formData,
+      }),
+      invalidatesTags: ['Cookbook'],
+    }),
+    removeReaction:builder.mutation<CookbookMutationResponse, FormData>({
+      query: (formData) => ({
+        url: 'removeReaction.php',
+        method: 'POST',
+        body: formData,
+      }),
+      invalidatesTags: ['Cookbook'],
+    }),
 
     /* --------------- Resources Endpoint ------------------------*/
     getCulinaryResources: builder.query<GetResourceResponse, void>({
@@ -193,6 +262,15 @@ export const apiSlice = createApi({
       query: (resourceId) => `getCulinaryResourceById.php?resourceId=${resourceId}`,
       providesTags: ["Resource"],
     }),
+
+    /* --------------- Resources Endpoint ------------------------*/
+    addMessage: builder.mutation<CookbookMutationResponse, FormData>({
+      query: (formData) => ({
+        url: 'addMessage.php',
+        method: 'POST',
+        body: formData,
+      }),
+    }),
   }),
 });
 
@@ -202,6 +280,7 @@ export const {
   useLoginUserMutation,
   useLogoutUserMutation,
   useUpdateProfileMutation,
+  useChangePasswordMutation,
   useGetTagsQuery,
   useGetCuisinesQuery,
   useAddRecipeMutation,
@@ -212,6 +291,8 @@ export const {
   useGetSavedRecipesQuery,
   useAddRatingMutation,
   useAddCommentMutation,
+  useEditCommentMutation,
+  useDeleteCommentMutation,
   useSetFavoriteMutation,
   useUnSetFavoriteMutation,
 
@@ -220,7 +301,15 @@ export const {
   useEditCookbookPostMutation,
   useDeleteCookbookPostMutation,
   useGetCookbookPostByIdQuery,
+  useAddCookbookCommentMutation,
+  useGetCookbookCommentsQuery,
+  useEditCookbookCommentMutation,
+  useDeleteCookbookCommentMutation,
+  useGiveReactionMutation,
+  useRemoveReactionMutation,
 
   useGetCulinaryResourcesQuery,
   useGetCulinaryResourceByIdQuery,
+
+  useAddMessageMutation,
 } = apiSlice;

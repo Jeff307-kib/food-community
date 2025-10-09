@@ -338,6 +338,35 @@ class Recipe
         return false;
     }
 
+    public function editComment($comment, $commentId) {
+        $this->conn = Connection::connect();
+
+        $sql = "UPDATE recipe_comments SET comment =  :cm WHERE id = :id";
+        $this->stmt = $this->conn->prepare($sql);
+        $this->stmt->bindParam(":cm", $comment);
+        $this->stmt->bindParam(":id", $commentId);
+
+        if ($this->stmt->execute()) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function deleteComment($commentId) {
+        $this->conn = Connection::connect();
+
+        $sql = "DELETE FROM recipe_comments WHERE id = :id";
+        $this->stmt = $this->conn->prepare($sql);
+        $this->stmt->bindParam(":id", $commentId);
+
+        if ($this->stmt->execute()) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function getComments($recipeId)
     {
         $this->conn = Connection::connect();

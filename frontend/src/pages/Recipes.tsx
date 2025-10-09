@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +23,7 @@ import { useGetCuisinesQuery } from "@/api/apiSlice";
 import type { RootState } from "@/app/store";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useMemo } from "react";
+import RecipeModal from "@/features/recipes/RecipeModal";
 
 export default function RecipesPage() {
   const navigate = useNavigate();
@@ -35,12 +35,6 @@ export default function RecipesPage() {
 
   const { data: tags } = useGetTagsQuery();
   const { data: cuisines } = useGetCuisinesQuery();
-
-  const [search, setSearch] = useState("");
-  const [cuisine, setCuisine] = useState("");
-  const [tag, setTag] = useState("");
-  const [difficulty, setDifficulty] = useState("");
-
   const {
     data: recipesData,
     isLoading,
@@ -49,6 +43,17 @@ export default function RecipesPage() {
     error,
   } = useGetRecipesQuery();
 
+  // --- Filtering states ---
+  const [search, setSearch] = useState("");
+  const [cuisine, setCuisine] = useState("");
+  const [tag, setTag] = useState("");
+  const [difficulty, setDifficulty] = useState("");
+
+  // --- Pagination states ---
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 8;
+
+  // --- Filtering logic ---
   const filteredRecipes = useMemo(() => {
     if (!recipesData?.data) return [];
 
@@ -71,11 +76,20 @@ export default function RecipesPage() {
     });
   }, [recipesData, search, cuisine, tag, difficulty]);
 
+  // --- Pagination slicing ---
+  const totalPages = Math.ceil(filteredRecipes.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedRecipes = filteredRecipes.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
+
+  // --- Render recipe cards ---
   let recipes;
   if (isLoading) {
     recipes = <RecipeSkeleton />;
   } else if (isSuccess) {
-    recipes = filteredRecipes.map(
+    recipes = paginatedRecipes.map(
       (recipe) =>
         user && <RecipeCard key={recipe.id} recipe={recipe} user={user} />
     );
@@ -92,7 +106,7 @@ export default function RecipesPage() {
     recipes = (
       <div className="text-center py-10">
         <p className="text-red-600 font-medium">
-          "Something went wrong. Please try again."
+          Something went wrong. Please try again.
         </p>
         <button
           onClick={() => window.location.reload()}
@@ -104,6 +118,26 @@ export default function RecipesPage() {
     );
   }
 
+  // --- Pagination handlers ---
+  const handlePrev = () => {
+    if (currentPage > 1) setCurrentPage(currentPage - 1);
+  };
+
+  const handleNext = () => {
+    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+  };
+
+  const handlePageClick = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  //handle add recipe
+  const [shareOpen, setShareOpen] = useState(false);
+
+  const handleShareRecipe = () => {
+    setShareOpen(!shareOpen);
+  }
+
   return (
     <div className="w-full max-w-7xl mx-auto px-4 py-6 space-y-8">
       {/* Banner */}
@@ -113,7 +147,6 @@ export default function RecipesPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3">
-        {/* Search */}
         <Input
           placeholder="Search recipes..."
           value={search}
@@ -121,31 +154,32 @@ export default function RecipesPage() {
           className="rounded-lg border border-gray-300 focus-visible:ring-2 focus-visible:ring-food flex-1 min-w-[200px]"
         />
 
-        {/* Cuisine */}
         <Select value={cuisine} onValueChange={setCuisine}>
           <SelectTrigger className="rounded-lg border border-gray-300 focus-visible:ring-2 focus-visible:ring-food min-w-[160px] flex-1 sm:flex-none">
             <SelectValue placeholder="Cuisine" />
           </SelectTrigger>
           <SelectContent>
-            {cuisines?.data.map((cuisine) => (
-              <SelectItem value={cuisine.id}>{cuisine.name}</SelectItem>
+            {cuisines?.data.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                {c.name}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
 
-        {/* Tags */}
         <Select value={tag} onValueChange={setTag}>
           <SelectTrigger className="rounded-lg border border-gray-300 focus-visible:ring-2 focus-visible:ring-food min-w-[160px] flex-1 sm:flex-none">
             <SelectValue placeholder="Tag" />
           </SelectTrigger>
           <SelectContent>
-            {tags?.data.map((tag) => (
-              <SelectItem value={tag.name}>{tag.name}</SelectItem>
+            {tags?.data.map((t) => (
+              <SelectItem key={t.id} value={t.name}>
+                {t.name}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
 
-        {/* Difficulty */}
         <Select value={difficulty} onValueChange={setDifficulty}>
           <SelectTrigger className="rounded-lg border border-gray-300 focus-visible:ring-2 focus-visible:ring-food min-w-[160px] flex-1 sm:flex-none">
             <SelectValue placeholder="Difficulty" />
@@ -165,9 +199,18 @@ export default function RecipesPage() {
             setCuisine("");
             setTag("");
             setDifficulty("");
+            setCurrentPage(1);
           }}
         >
           View All
+        </Button>
+
+        {/* Add Recipe Button */}
+        <Button
+          onClick={handleShareRecipe}
+          className="bg-food text-white hover:bg-food/90 cursor-pointer"
+        >
+          Share Your Recipe
         </Button>
       </div>
 
@@ -177,26 +220,52 @@ export default function RecipesPage() {
       </div>
 
       {/* Pagination */}
-      <Pagination>
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious href="#" />
-          </PaginationItem>
-          <PaginationItem>
-            <Button variant="ghost" className="px-4">
-              1
-            </Button>
-          </PaginationItem>
-          <PaginationItem>
-            <Button variant="ghost" className="px-4">
-              2
-            </Button>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationNext href="#" />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
+      {totalPages > 1 && (
+        <Pagination>
+          <PaginationContent className="flex justify-center mt-6">
+            <PaginationItem>
+              <PaginationPrevious
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handlePrev();
+                }}
+                className={
+                  currentPage === 1 ? "opacity-50 pointer-events-none" : ""
+                }
+              />
+            </PaginationItem>
+
+            {Array.from({ length: totalPages }).map((_, index) => (
+              <PaginationItem key={index}>
+                <Button
+                  variant={currentPage === index + 1 ? "default" : "ghost"}
+                  className="px-4"
+                  onClick={() => handlePageClick(index + 1)}
+                >
+                  {index + 1}
+                </Button>
+              </PaginationItem>
+            ))}
+
+            <PaginationItem>
+              <PaginationNext
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNext();
+                }}
+                className={
+                  currentPage === totalPages
+                    ? "opacity-50 pointer-events-none"
+                    : ""
+                }
+              />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      )}
+      <RecipeModal open={shareOpen} setOpen={handleShareRecipe} />
     </div>
   );
 }

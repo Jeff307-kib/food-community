@@ -11,6 +11,7 @@ import type { RootState } from "@/app/store";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useLogout } from "@/hooks/useLogout";
+import ChangePasswordModal from "@/features/utils/ChangePasswordModal";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -63,11 +64,17 @@ const Profile = () => {
   );
   console.log("Test save", savedRecipes);
 
-  // let savedContents;
-
   const savedContents = savedRecipes?.map((recipe) => {
     return user && <RecipeCard key={recipe.id} recipe={recipe} user={user} />;
   });
+
+  //handle password change
+  const [passwordOpen, setPasswordOpen] = useState(false);
+
+  const handleChangePassword = () => {
+    setIsEditOpen(!isEditOpen);
+    setPasswordOpen(!passwordOpen);
+  }
 
   if (user === null) {
     navigate("/");
@@ -80,7 +87,9 @@ const Profile = () => {
         user={user}
         open={isEditOpen}
         setOpen={handleEditProfile}
+        changePassword={handleChangePassword}
       />
+      <ChangePasswordModal open={passwordOpen} setOpen={handleChangePassword}/>
 
       {/* Profile Header */}
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">

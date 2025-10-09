@@ -18,11 +18,30 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/app/store";
 import EditPostModal from "@/features/cookbook/EditPostModal";
+import EditComment from "@/features/utils/EditComment";
 import { useGetCookbookPostByIdQuery } from "@/api/apiSlice";
+import { useAddCookbookCommentMutation } from "@/api/apiSlice";
+import { useDeleteCookbookPostMutation } from "@/api/apiSlice";
+import { useDeleteCookbookCommentMutation } from "@/api/apiSlice";
 import { useNavigate } from "react-router-dom";
+import type { CookbookComment } from "@/types/cookbook";
+import { useGiveReaction } from "@/hooks/useGiveReaction";
+import { useRemoveReaction } from "@/hooks/useRemoveReaction";
+import { toast } from "sonner";
 
 // Style map for post types
 const typeStyles: Record<string, string> = {
@@ -41,18 +60,32 @@ const SinglePost = () => {
     postId!
   );
   const post = data?.data;
+  console.log("Single Post", post);
+  const [deleteCookbookPost] = useDeleteCookbookPostMutation();
+  const [addCookbookComment] = useAddCookbookCommentMutation();
+  const [deleteCookbookComment] = useDeleteCookbookCommentMutation();
 
-  // --- Hooks (must be declared before conditional returns) ---
   const [editOpen, setEditOpen] = useState(false);
   const [userReacted, setUserReacted] = useState(false);
-  const [reaction, setReaction] = useState(0);
+  // const [reaction, setReaction] = useState(0);
+  const [comment, setComment] = useState("");
+  const [editComment, setEditComment] = useState(false);
+  const [selectedComment, setSelectedComment] =
+    useState<CookbookComment | null>(null);
+  const giveReaction = useGiveReaction({ postId: postId! });
+  const removeReaction = useRemoveReaction({ postId: postId! });
 
-  // Sync reaction when post loads
   useEffect(() => {
-    if (post) {
-      setReaction(post.reaction || 0);
+    if (post && post?.reactions.length > 0) {
+      post?.reactions.map((post) => {
+        if (post.user_id === user?.id) {
+          setUserReacted(true);
+        } else {
+          setUserReacted(false);
+        }
+      });
     }
-  }, [post]);
+  }, [post, post?.reactions, user]);
 
   // Conditional returns AFTER hooks
   if (isLoading) {
@@ -70,18 +103,61 @@ const SinglePost = () => {
 
   // Handlers
   const handleEditOpen = () => setEditOpen(true);
-  const handleDelete = () => {
-    console.log("Delete post", post.id);
-    // TODO: call API to delete post
+  const handleDelete = async () => {
+    try {
+      await deleteCookbookPost(post.id).unwrap();
+      console.log("Post Deleted!");
+      navigate(-1);
+    } catch (err) {
+      console.error(err);
+    }
   };
+
+  //add comment
+  const handleAddComment = async () => {
+    const formData = new FormData();
+
+    formData.append("postId", post.id);
+    formData.append("comment", comment);
+
+    try {
+      await addCookbookComment(formData).unwrap();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  //edit comment
+  const handleEditComment = (comment: CookbookComment) => {
+    setSelectedComment(comment);
+    setEditComment(true);
+  };
+
+  const handleCloseEditComment = () => {
+    setEditComment(false);
+    setSelectedComment(null);
+  };
+
+  // Toggle reaction
 
   const toggleReaction = () => {
     if (userReacted) {
-      setReaction((prev) => prev - 1);
+      // setReaction((prev) => prev - 1);
+      removeReaction();
       setUserReacted(false);
     } else {
-      setReaction((prev) => prev + 1);
+      // setReaction((prev) => prev + 1);
+      giveReaction();
       setUserReacted(true);
+    }
+  };
+
+  //delete comment
+  const handleCommentDelete = async (commentId: string) => {
+    try {
+      await deleteCookbookComment(commentId).unwrap();
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -97,6 +173,37 @@ const SinglePost = () => {
       ? "text-blue-500"
       : "text-red-500"
     : "text-gray-400";
+
+  //handle share
+  const handleShare = async () => {
+    const shareData = {
+      title: post?.title || "Check out this post!",
+      text: `Take a look at this ${post?.post_type.toLowerCase()} post: ${
+        post?.title || "Post"
+      }!`,
+      url: window.location.href,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        console.error("Web Share failed:", err);
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(shareData.url);
+        toast.success("Link Copied! 📋", {
+          description: "The post link has been copied to your clipboard.",
+        });
+      } catch (err) {
+        console.error("Failed to copy:", err);
+        toast.error("Sharing Failed", {
+          description: "Could not copy link to clipboard.",
+        });
+      }
+    }
+  };
 
   return (
     <>
@@ -138,6 +245,7 @@ const SinglePost = () => {
             {/* Share button */}
             <button
               className="p-1 rounded-full hover:bg-gray-100 text-gray-500 hover:text-gray-900 transition-colors"
+              onClick={handleShare}
               title="Share this post"
             >
               <Share2 className="h-5 w-5" />
@@ -205,7 +313,7 @@ const SinglePost = () => {
           >
             <ReactionIcon className={`w-5 h-5 ${reactionColor}`} />
             <span className={userReacted ? "font-medium" : "text-gray-500"}>
-              {reaction}
+              {post?.reactions.length}
             </span>
           </button>
         </div>
@@ -219,14 +327,116 @@ const SinglePost = () => {
             <p className="text-gray-500">No comments yet.</p>
           ) : (
             post.comments.map((comment) => (
-              <div key={comment.id} className="flex items-start gap-3">
-                <Avatar className="h-8 w-8">
-                  <AvatarFallback>U</AvatarFallback>
+              // <div key={comment.id} className="flex items-start gap-3">
+              //   <Avatar className="h-8 w-8">
+              //     <AvatarImage
+              //       src={
+              //         comment.user.profile_url
+              //           ? backendURL + comment.user.profile_url
+              //           : ""
+              //       }
+              //       alt={comment.user.name}
+              //     />
+              //     <AvatarFallback>{comment.user.name?.charAt(0) || "?"}</AvatarFallback>
+              //   </Avatar>
+              //   <div>
+              //     <p className="text-sm text-gray-700">{comment.comment}</p>
+              //     <p className="text-xs text-gray-400">
+              //       {format(new Date(comment.created_at), "MMM d yyyy")}
+              //     </p>
+              //   </div>
+              // </div>
+              <div
+                key={comment.id}
+                className="group relative flex items-start gap-3 rounded-xl p-3 transition-all duration-200 hover:bg-gray-50"
+              >
+                {/* Avatar */}
+                <Avatar className="h-8 w-8 flex-shrink-0">
+                  <AvatarImage
+                    src={
+                      comment.user.profile_url
+                        ? backendURL + comment.user.profile_url
+                        : ""
+                    }
+                    alt={comment.user.name}
+                  />
+                  <AvatarFallback>
+                    {comment.user.name?.charAt(0) || "?"}
+                  </AvatarFallback>
                 </Avatar>
-                <div>
-                  <p className="text-sm text-gray-700">{comment.comment}</p>
-                  <p className="text-xs text-gray-400">
-                    {format(new Date(comment.created_at), "MMM d yyyy")}
+
+                {/* Content */}
+                <div className="flex-1">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-900">
+                        {comment.user.name}
+                      </p>
+                      <p className="text-xs text-gray-400">
+                        {format(new Date(comment.created_at), "MMM d yyyy")}
+                      </p>
+                    </div>
+
+                    {/* Three-dot menu (visible on hover) */}
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      {(comment.user.id === user?.id ||
+                        post.user.id === user?.id) && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button className="p-1 rounded-full hover:bg-gray-100 text-gray-500 hover:text-gray-900 transition-colors">
+                              <MoreVertical className="h-4 w-4" />
+                            </button>
+                          </DropdownMenuTrigger>
+
+                          <DropdownMenuContent align="end" className="w-32">
+                            {comment.user.id === user?.id && (
+                              <DropdownMenuItem
+                                onClick={() => handleEditComment(comment)}
+                                className="flex items-center gap-2 cursor-pointer"
+                              >
+                                <Pencil className="h-4 w-4" /> Edit
+                              </DropdownMenuItem>
+                            )}
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <DropdownMenuItem
+                                  onSelect={(e) => e.preventDefault()}
+                                  className="flex items-center gap-2 text-red-600 focus:text-red-600 cursor-pointer"
+                                >
+                                  <Trash className="h-4 w-4" /> Delete
+                                </DropdownMenuItem>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>
+                                    Are you absolutely sure?
+                                  </AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This action cannot be undone. This will
+                                    permanently delete this comment.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() =>
+                                      handleCommentDelete(comment.id)
+                                    }
+                                  >
+                                    Continue
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Comment text */}
+                  <p className="text-sm text-gray-700 mt-1">
+                    {comment.comment}
                   </p>
                 </div>
               </div>
@@ -235,21 +445,18 @@ const SinglePost = () => {
 
           {/* Add comment input */}
           <div className="mt-4 flex items-start gap-3">
-            <Avatar className="h-8 w-8">
-              <AvatarFallback>{user?.name?.charAt(0) || "?"}</AvatarFallback>
-            </Avatar>
             <div className="flex-1 flex gap-2">
               <input
                 type="text"
                 placeholder="Write a comment..."
                 className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-food focus:border-food"
-                // value={commentText}
-                // onChange={(e) => setCommentText(e.target.value)}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
               />
               <Button
                 size="sm"
-                // onClick={handleAddComment}
-                // disabled={!commentText.trim()}
+                onClick={handleAddComment}
+                disabled={!comment.trim()}
               >
                 Post
               </Button>
@@ -257,6 +464,15 @@ const SinglePost = () => {
           </div>
         </div>
       </div>
+      {selectedComment && (
+        <EditComment
+          label={"cookbook"}
+          open={editComment}
+          setOpen={handleCloseEditComment}
+          initialText={selectedComment.comment}
+          commentId={selectedComment.id}
+        />
+      )}
     </>
   );
 };

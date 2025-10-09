@@ -171,7 +171,7 @@ export default function RecipeModal({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!title || !cookTime || !servings || !cuisine || !description) {
+    if (!title || !cookTime || !servings || !cuisine || !description || !image) {
       setFormError("Please fill in all required fields");
       return;
     }
@@ -491,6 +491,7 @@ export default function RecipeModal({
               accept="image/*"
               onChange={(e) => e.target.files && setImage(e.target.files[0])}
               className={inputClasses}
+              required
             />
           </div>
 

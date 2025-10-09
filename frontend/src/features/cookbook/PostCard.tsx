@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -23,6 +23,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
+
 import { MoreVertical, Pencil, Trash, Heart, ThumbsUp } from "lucide-react";
 import { useSelector } from "react-redux";
 
@@ -31,6 +32,8 @@ import type { RootState } from "@/app/store";
 import EditPostModal from "@/features/cookbook/EditPostModal";
 import { useDeleteCookbookPostMutation } from "@/api/apiSlice";
 import { useNavigate } from "react-router-dom";
+import { useGiveReaction } from "@/hooks/useGiveReaction";
+import { useRemoveReaction } from "@/hooks/useRemoveReaction";
 
 interface PostCardProps {
   post: Cookbook;
@@ -42,17 +45,32 @@ const PostCard = ({ post }: PostCardProps) => {
   const { user } = useSelector((state: RootState) => state.auth);
 
   // Reaction state
-  const [reaction, setReaction] = useState(post.reaction);
-  const [userReacted, setUserReacted] = useState(false); // Replace with actual API info if available
+  const [userReacted, setUserReacted] = useState(false);
+
+  useEffect(() => {
+    if (post.reactions.length > 0) {
+      post.reactions.map((post) => {
+        if (post.user_id === user?.id) {
+          setUserReacted(true);
+        } else {
+          setUserReacted(false);
+        }
+      })
+    }
+  }, [post.reactions, user])
 
   // Toggle reaction
+  const giveReaction = useGiveReaction({postId: post.id});
+  const removeReaction = useRemoveReaction({postId: post.id});
   const toggleReaction = () => {
     if (userReacted) {
-      setReaction(reaction - 1);
+      // setReaction(reaction - 1);
+      removeReaction();
       setUserReacted(false);
       console.log("Reaction removed");
     } else {
-      setReaction(reaction + 1);
+      // setReaction(reaction + 1);
+      giveReaction();
       setUserReacted(true);
       console.log("Reaction added");
     }
@@ -212,7 +230,7 @@ const PostCard = ({ post }: PostCardProps) => {
           >
             <ReactionIcon className={`w-5 h-5 ${reactionColor}`} />
             <span className={userReacted ? "font-medium" : "text-gray-500"}>
-              {reaction}
+              {post.reactions.length}
             </span>
           </button>
         </div>

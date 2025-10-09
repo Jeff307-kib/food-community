@@ -7,14 +7,14 @@ export interface Cookbook {
   created_at: string;
   updated_at: string;
   post_type: string;
-  reaction: number;
   user: User;
   comments: CookbookComment[] | [];
+  reactions: Reaction[] | [];
 }
 
 export interface CookbookComment {
   id: string;
-  user_id: string;
+  user: User;
   community_post_id: string;
   comment: string;
   created_at: string;
@@ -63,4 +63,15 @@ export interface GetResourceById {
   success: boolean;
   message: string;
   data: Resource;
+}
+
+export interface GetCookbookCommentResponse {
+  success: boolean;
+  message: string;
+  data: CookbookComment [] | [];
+}
+
+
+export interface Reaction {
+  user_id: string
 }

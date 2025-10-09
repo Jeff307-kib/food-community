@@ -132,7 +132,7 @@ class userController
                 }
             } else {
                 http_response_code(400);
-                echo json_encode(['error'=>'Invalid Email or Password!']);
+                echo json_encode(['error' => 'Invalid Email or Password!']);
                 return;
             }
         } catch (Exception $e) {
@@ -275,5 +275,40 @@ class userController
     function getusers()
     {
         echo json_encode(['data' => $this->user->getUsers()]);
+    }
+
+    function changePassword()
+    {
+        if (empty($_POST['oldPassword']) || empty($_POST['newPassword'])) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Missing Required Fields!']);
+            return;
+        }
+
+        try {
+            $userId = $_SESSION['userId'];
+            $oldPassword = $_POST['oldPassword'];
+            $newPassword = $_POST['newPassword'];
+
+            $oldData = $this->user->getPassword($userId);
+
+            if (!password_verify($oldPassword, $oldData['password_hash'])) {
+                http_response_code(400);
+                echo json_encode(['error' => 'Old password is incorrect!']);
+                return;
+            }
+
+            $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+
+            $this->user->changePassword($hashedPassword, $userId);
+
+            echo json_encode([
+                'success' => true,
+                'message' => "Password Changed Successfully!",
+            ]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Unexpected Error Occured: ' . $e->getMessage()]);
+        }
     }
 }

@@ -19,11 +19,16 @@ import {
   CheckSquare,
   ChefHat,
   NotebookPen,
+  Share2,
+  MoreVertical,
+  Pencil,
+  Trash,
 } from "lucide-react";
 import { format } from "date-fns";
 import { useGetRecipeByIdQuery } from "@/api/apiSlice";
 import { useAddRatingMutation } from "@/api/apiSlice";
 import { useAddCommentMutation } from "@/api/apiSlice";
+import { useDeleteCommentMutation } from "@/api/apiSlice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -31,12 +36,34 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/app/store";
+import { toast } from "sonner";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import EditComment from "@/features/utils/EditComment";
+import type { Comment } from "@/types/recipes";
 
 const SingleRecipe = () => {
   const backendURL = "http://localhost/foodFusionCommunity/backend/public/";
   const navigate = useNavigate();
   const { recipeId } = useParams();
   const { user } = useSelector((state: RootState) => state.auth);
+
   const {
     data: recipeRes,
     isLoading,
@@ -66,7 +93,7 @@ const SingleRecipe = () => {
     }
   }, [user?.id, recipe?.rating]);
 
-  //handle add rating
+  // handle add rating
   const [addRating] = useAddRatingMutation();
 
   const handleAddRating = async (value: string) => {
@@ -82,7 +109,7 @@ const SingleRecipe = () => {
     }
   };
 
-  //handle add Comment
+  // handle add Comment
   const [addComment] = useAddCommentMutation();
   const handleAddComment = async () => {
     try {
@@ -92,13 +119,74 @@ const SingleRecipe = () => {
         recipe_id: recipeId ?? "",
       }).unwrap();
       setComment("");
-      console.log("Comment added!", comment);
+      toast.success("Comment Added", {
+        description: "Your comment has been successfully posted.",
+      });
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to Add Comment", {
+        description: "Could not post comment. Please try again.",
+      });
+    }
+  };
+
+  //SHARE FUNCTIONALITY
+  const handleShare = async () => {
+    const shareData = {
+      title: recipe?.title || "Check out this recipe!",
+      text: `Try this delicious recipe: ${recipe?.title || "Recipe"}!`,
+      url: window.location.href, // The current URL of the recipe page
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        console.error("Web Share failed:", err);
+      }
+    } else {
+      // Fallback: Copy link to clipboard
+      try {
+        await navigator.clipboard.writeText(shareData.url);
+
+        toast.success("Link Copied! 📋", {
+          description: "The recipe link has been copied to your clipboard.",
+        });
+      } catch (err) {
+        console.error("Failed to copy:", err);
+
+        toast.error("Sharing Failed", {
+          description: "Could not copy link to clipboard.",
+        });
+      }
+    }
+  };
+
+  // COMMENT ACTION HANDLERS (Placeholders)
+  const [editOpen, setEditOpen] = useState(false);
+  const [selectedComment, setSelectedComment] = useState<Comment | null>(null);
+
+  const handleEdit = (comment: Comment) => {
+    setSelectedComment(comment);
+    setEditOpen(true);
+  };
+
+  const handleCloseEdit = () => {
+    setEditOpen(false);
+    setSelectedComment(null);
+  };
+
+  const [deleteComment] = useDeleteCommentMutation();
+
+  const handleDelete = async (commentId: string) => {
+    try {
+      await deleteComment({ commentId }).unwrap();
     } catch (err) {
       console.error(err);
     }
   };
+  // END COMMENT ACTION HANDLERS
 
-  // dynamic badge color for difficulty
   const difficultyColor =
     recipe?.difficulty === "Easy"
       ? "bg-green-100 text-green-700 border-green-300"
@@ -127,18 +215,33 @@ const SingleRecipe = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10 space-y-10">
+      {/* 1. Back Button (Top-Left on Body) */}
       <button
         onClick={() => navigate(-1)}
-        className="absolute top-20 left-4 flex items-center gap-2 
-                 bg-white/80 backdrop-blur-sm px-3 py-2 rounded-full 
-                 shadow-md text-gray-700 hover:text-food transition cursor-pointer"
+        className="absolute top-20 left-4 flex items-center gap-2
+             bg-white/80 backdrop-blur-sm px-3 py-2 rounded-full
+             shadow-md text-gray-700 hover:text-food transition cursor-pointer z-20"
       >
         <ArrowLeft className="w-5 h-5" />
         <span className="text-sm font-medium">Back</span>
       </button>
+
+      {/* 2. Share Button (Top-Right on Body) */}
+      <div className="absolute top-20 right-4 flex gap-2 z-20">
+        <Button
+          size="icon"
+          onClick={handleShare}
+          variant="default"
+          className="bg-white/80 hover:bg-white backdrop-blur-sm shadow-md rounded-full w-10 h-10 text-gray-700 hover:text-food transition"
+          title="Share Recipe"
+        >
+          <Share2 className="w-5 h-5" />
+        </Button>
+      </div>
+
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row gap-8">
-          <div className="flex-shrink-0">
+          <div className="flex-shrink-0 relative">
             <a
               href={`${backendURL}${recipe.image_url}`}
               target="_blank"
@@ -230,49 +333,49 @@ const SingleRecipe = () => {
             </div>
           </div>
         </div>
-      </div>
-      <hr />
+        <hr />
 
-      <div className="mt-10">
-        <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-          <CookingPot className="w-6 h-6 text-food" /> Ingredients
-        </h2>
-        <ul className="list-none space-y-2 text-gray-700">
-          {ingredients.map(
-            (ing: { name: string; quantity: string }, idx: number) => (
-              <li key={idx} className="flex items-center gap-2">
-                <Check className="w-5 h-5 text-food" />
-                <span>
-                  {ing.quantity} {ing.name}
-                </span>
-              </li>
-            )
-          )}
-        </ul>
-      </div>
-
-      <div className="mt-10">
-        <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-          <ChefHat className="w-6 h-6 text-food" /> Steps
-        </h2>
-        <ol className="list-decimal list-inside space-y-4 text-gray-700">
-          {steps.map((step: string, idx: number) => (
-            <li key={idx} className="flex items-start gap-2">
-              <CheckSquare className="w-5 h-5 mt-1 text-food" />
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      {recipe.notes && (
-        <div>
+        <div className="mt-10">
           <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            <NotebookPen className="w-6 h-6 text-food" /> Notes
+            <CookingPot className="w-6 h-6 text-food" /> Ingredients
           </h2>
-          <p className="text-gray-700"> - {recipe.notes}</p>
+          <ul className="list-none space-y-2 text-gray-700">
+            {ingredients.map(
+              (ing: { name: string; quantity: string }, idx: number) => (
+                <li key={idx} className="flex items-center gap-2">
+                  <Check className="w-5 h-5 text-food" />
+                  <span>
+                    {ing.quantity} {ing.name}
+                  </span>
+                </li>
+              )
+            )}
+          </ul>
         </div>
-      )}
+
+        <div className="my-10">
+          <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+            <ChefHat className="w-6 h-6 text-food" /> Steps
+          </h2>
+          <ol className="list-decimal list-inside space-y-4 text-gray-700">
+            {steps.map((step: string, idx: number) => (
+              <li key={idx} className="flex items-start gap-2">
+                <CheckSquare className="w-5 h-5 mt-1 text-food" />
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {recipe.notes && (
+          <div>
+            <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+              <NotebookPen className="w-6 h-6 text-food" /> Notes
+            </h2>
+            <p className="text-gray-700"> - {recipe.notes}</p>
+          </div>
+        )}
+      </div>
 
       <div className="mt-10">
         <h2 className="text-2xl font-bold mb-4">Rate This Recipe</h2>
@@ -329,33 +432,13 @@ const SingleRecipe = () => {
 
       <div className="mt-10 space-y-4">
         <h2 className="text-2xl font-bold mb-4">Comments</h2>
-        {/* {[1, 2].map((c) => (
-          <div
-            key={c}
-            className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg shadow"
-          >
-            <Avatar className="h-10 w-10">
-              <AvatarImage src="/placeholder-user.jpg" alt="John Doe" />
-              <AvatarFallback>J</AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <p className="font-medium">John Doe</p>
-                <p className="text-xs text-gray-500">Sep 15, 2025</p>
-              </div>
-              <p className="text-gray-700 mt-1">
-                This recipe turned out amazing! Highly recommend.
-              </p>
-            </div>
-          </div>
-        ))} */}
         {recipe.comments.map((comment) => (
           <div
             key={comment.id}
             className="flex items-start gap-4 p-5 bg-white rounded-xl shadow-sm border border-food/20 hover:shadow-md transition-shadow duration-200"
           >
             {/* Avatar */}
-            <Avatar className="h-12 w-12 ring-2 ring-food/20">
+            <Avatar className="h-12 w-12 ring-2 ring-food/20 flex-shrink-0">
               <AvatarImage
                 src={`${backendURL}${comment.user.profile_url}`}
                 alt={comment.user.name}
@@ -365,26 +448,96 @@ const SingleRecipe = () => {
               </AvatarFallback>
             </Avatar>
 
-            {/* Content */}
-            <div className="flex-1 space-y-1">
-              {/* Header */}
-              <div className="flex items-center justify-between">
+            {/* Content & Actions */}
+            <div className="flex-1 space-y-2">
+              {/* Header: Name + Vertical Menu */}
+              <div className="flex items-start justify-between">
                 <p className="font-semibold text-gray-900 text-sm sm:text-base">
                   {comment.user.name}
                 </p>
-                <p className="text-[11px] text-gray-400 tracking-wide">
-                  {format(new Date(comment.created_at), "MMM d, yyyy")}
-                </p>
+
+                {/* Vertical Dropdown Menu (only visible to comment owner) */}
+                {(comment.user.id === user?.id ||
+                  recipe.user.id === user?.id) && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button className="p-1 rounded-full hover:bg-gray-100 text-gray-500 hover:text-gray-900 transition-colors flex-shrink-0">
+                        <MoreVertical className="h-5 w-5" />
+                      </button>
+                    </DropdownMenuTrigger>
+
+                    <DropdownMenuContent align="end" className="w-32">
+                      {/* Edit */}
+                      {comment.user.id === user?.id && (
+                        <>
+                          <DropdownMenuItem
+                            onClick={() => handleEdit(comment)}
+                            className="flex items-center gap-2 cursor-pointer"
+                          >
+                            <Pencil className="h-4 w-4" /> Edit
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                      {/* Delete with Alert Dialog */}
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <DropdownMenuItem
+                            onSelect={(e) => e.preventDefault()}
+                            className="flex items-center gap-2 text-red-600 focus:text-red-600 cursor-pointer"
+                          >
+                            <Trash className="h-4 w-4" /> Delete
+                          </DropdownMenuItem>
+                        </AlertDialogTrigger>
+
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>
+                              Are you absolutely sure?
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This action cannot be undone. This will
+                              permanently delete the comment.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleDelete(comment.id)}
+                            >
+                              Continue
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </div>
 
               {/* Comment Text */}
               <p className="text-gray-700 text-sm sm:text-base leading-relaxed">
                 {comment.comment}
               </p>
+
+              {/* Date (Moved to bottom right) */}
+              <div className="flex justify-end">
+                <p className="text-[11px] text-gray-400 tracking-wide mt-1">
+                  {format(new Date(comment.created_at), "MMM d, yyyy")}
+                </p>
+              </div>
             </div>
           </div>
         ))}
       </div>
+      {selectedComment && (
+        <EditComment
+          label={"recipe"}
+          open={editOpen}
+          setOpen={handleCloseEdit}
+          initialText={selectedComment.comment}
+          commentId={selectedComment.id}
+        />
+      )}
     </div>
   );
 };

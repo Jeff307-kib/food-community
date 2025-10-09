@@ -84,11 +84,23 @@ export default function HeaderNav() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm px-2 md:px-6">
       <JoinCommunityModal register={handleRegister} login={handleLogin} />
-      <RegisterModal open={registerOpen} setOpen={handleRegister} login={handleLogin}/>
-      <LoginModal open={loginOpen} setOpen={handleLogin} register={handleRegister}/>
+      <RegisterModal
+        open={registerOpen}
+        setOpen={handleRegister}
+        login={handleLogin}
+      />
+      <LoginModal
+        open={loginOpen}
+        setOpen={handleLogin}
+        register={handleRegister}
+      />
       <div className="container flex items-center justify-between h-16 md:px-0">
         {/* Logo */}
-        <Link to="/" className="text-2xl font-bold text-food transition-colors">
+        <Link
+          to="/"
+          className="text-2xl font-bold text-food transition-colors"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
           Food Fusion
         </Link>
 
@@ -97,7 +109,13 @@ export default function HeaderNav() {
           <NavigationMenu>
             <NavigationMenuList className="flex space-x-4">
               <NavigationMenuItem>
-                <Link to="/recipes" className={navigationMenuTriggerStyle()}>
+                <Link
+                  to="/recipes"
+                  className={navigationMenuTriggerStyle()}
+                  onClick={() =>
+                    window.scrollTo({ top: 0, behavior: "smooth" })
+                  }
+                >
                   Recipes
                 </Link>
               </NavigationMenuItem>
@@ -105,6 +123,9 @@ export default function HeaderNav() {
                 <Link
                   to="/cookbook"
                   className={navigationMenuTriggerStyle()}
+                  onClick={() =>
+                    window.scrollTo({ top: 0, behavior: "smooth" })
+                  }
                 >
                   Community Cookbook
                 </Link>
@@ -120,10 +141,7 @@ export default function HeaderNav() {
                       Learn about cooking techniques, nutrition, and food
                       science.
                     </ListItem>
-                    <ListItem
-                      to="/culinaryResource"
-                      title="Culinary Resources"
-                    >
+                    <ListItem to="/culinaryResource" title="Culinary Resources">
                       Explore kitchen tools, ingredient guides, and meal
                       planning tips.
                     </ListItem>
@@ -131,12 +149,24 @@ export default function HeaderNav() {
                 </NavigationMenuContent>
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <Link to="/about-us" className={navigationMenuTriggerStyle()}>
+                <Link
+                  to="/aboutUs"
+                  className={navigationMenuTriggerStyle()}
+                  onClick={() =>
+                    window.scrollTo({ top: 0, behavior: "smooth" })
+                  }
+                >
                   About Us
                 </Link>
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <Link to="/contact-us" className={navigationMenuTriggerStyle()}>
+                <Link
+                  to="/contactUs"
+                  className={navigationMenuTriggerStyle()}
+                  onClick={() =>
+                    window.scrollTo({ top: 0, behavior: "smooth" })
+                  }
+                >
                   Contact Us
                 </Link>
               </NavigationMenuItem>
@@ -162,7 +192,9 @@ export default function HeaderNav() {
               <DropdownMenuContent className="w-56" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">{user?.name}</p>
+                    <p className="text-sm font-medium leading-none">
+                      {user?.name}
+                    </p>
                     <p className="text-xs leading-none text-muted-foreground">
                       {user?.email}
                     </p>
@@ -178,7 +210,9 @@ export default function HeaderNav() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button className="cursor-pointer" onClick={handleLogin}>Login</Button>
+            <Button className="cursor-pointer" onClick={handleLogin}>
+              Login
+            </Button>
           )}
         </div>
 
@@ -198,7 +232,9 @@ export default function HeaderNav() {
             <DropdownMenuContent className="w-56" align="end" forceMount>
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">{user?.name}</p>
+                  <p className="text-sm font-medium leading-none">
+                    {user?.name}
+                  </p>
                   <p className="text-xs leading-none text-muted-foreground">
                     {user?.email}
                   </p>

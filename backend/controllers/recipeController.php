@@ -136,7 +136,7 @@ class recipeController
             }
 
             $favorites = $this->recipe->getFavorites($recipe['id']);
-            
+
 
             unset($recipe['user_id']);
             $recipe['user'] = $user;
@@ -429,7 +429,56 @@ class recipeController
         }
     }
 
-    function getSavedRecipes() {
+    function editComment()
+    {
+        if (empty($_POST['comment']) || empty($_POST['comment_id'])) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Missing required Fields!']);
+            return;
+        }
+
+        try {
+            $comment = $_POST['comment'];
+            $commentId = $_POST['comment_id'];
+
+            $this->recipe->editComment($comment, $commentId);
+
+            echo json_encode([
+                'success' => true,
+                'message' => "Comment Updated Successfully!",
+            ]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['error' => "Unexpected Error Occured: " . $e->getMessage()]);
+        }
+    }
+
+    function deleteComment()
+    {
+        $data = json_decode(file_get_contents('php://input'), true);
+        if (empty($data['commentId'])) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Missing Comment Id!']);
+            return;
+        }
+
+        try {
+            $commentId = $data['commentId'];
+
+            $this->recipe->deleteComment($commentId);
+
+            echo json_encode([
+                'success' => true,
+                'message' => "Comment Deleted Successfully!",
+            ]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['error' => "Unexpected Error Occured: " . $e->getMessage()]);
+        }
+    }
+
+    function getSavedRecipes()
+    {
         if (empty($_GET['userId'])) {
             http_response_code(400);
             echo json_encode(['error' => 'Missing User Id!']);
@@ -444,7 +493,7 @@ class recipeController
             $user = $this->user->fetchUserById($savedRecipes['user_id']);
 
             echo json_encode([
-                'success' => true, 
+                'success' => true,
                 'message' => "Recipes Fetched Successfully!",
                 'data' => $savedRecipes,
             ]);

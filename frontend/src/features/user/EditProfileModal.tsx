@@ -19,12 +19,14 @@ interface EditProfileModalProps {
   open: boolean;
   setOpen: () => void;
   user: User;
+  changePassword: () =>void;
 }
 
 export default function EditProfileModal({
   open,
   setOpen,
   user,
+  changePassword,
 }: EditProfileModalProps) {
     const backendURL = "http://localhost/foodFusionCommunity/backend/public/";
   const [username, setUsername] = useState(user.name);
@@ -178,7 +180,7 @@ export default function EditProfileModal({
         </Button>
         <DialogFooter className="mt-4 flex flex-col items-center gap-3 w-full">
           <p className="text-sm text-muted-foreground text-center w-full">
-            Changes will be visible immediately after saving.
+            Changes will be visible immediately after saving. <span className="text-food hover:text-food/50 cursor-pointer" onClick={changePassword}>Click here to Change Your Password!</span>
           </p>
         </DialogFooter>
       </DialogContent>
