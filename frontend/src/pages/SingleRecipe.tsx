@@ -389,22 +389,28 @@ const SingleRecipe = () => {
                   <TooltipTrigger asChild>
                     <StarIcon
                       className={`w-6 h-6 ${
-                        isOwner
+                        isOwner || !user
                           ? "text-gray-300 cursor-not-allowed"
                           : rating >= star
                           ? "fill-amber-400 text-amber-400 cursor-pointer"
                           : "text-gray-300 cursor-pointer"
                       }`}
                       onClick={() => {
-                        if (isOwner) return;
+                        if (isOwner || !user) return;
                         setRating(newRating);
                         handleAddRating(newRating.toString());
                       }}
                     />
                   </TooltipTrigger>
-                  {isOwner && (
+
+                  {/* Tooltip Conditions */}
+                  {(isOwner || !user) && (
                     <TooltipContent>
-                      <p>You cannot rate your own recipe</p>
+                      <p>
+                        {isOwner
+                          ? "You cannot rate your own recipe."
+                          : "Log in to rate this recipe."}
+                      </p>
                     </TooltipContent>
                   )}
                 </Tooltip>
@@ -421,13 +427,25 @@ const SingleRecipe = () => {
           value={comment}
           onChange={(e) => setComment(e.target.value)}
         />
-        <Button
-          className="mt-2 bg-food text-white hover:bg-food/90"
-          onClick={handleAddComment}
-          disabled={!comment}
-        >
-          Submit
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span>
+              <Button
+                className="mt-2 bg-food text-white hover:bg-food/90"
+                onClick={handleAddComment}
+                disabled={!comment || !user}
+              >
+                Submit
+              </Button>
+            </span>
+          </TooltipTrigger>
+
+          {!user && (
+            <TooltipContent>
+              <p>Log in to post a comment</p>
+            </TooltipContent>
+          )}
+        </Tooltip>
       </div>
 
       <div className="mt-10 space-y-4">

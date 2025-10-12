@@ -4,6 +4,7 @@ import type {
   AuthenticationResponse,
   UserMutationResponse,
   LoginUser,
+  GetUserCountResponse,
 } from "@/types/users.d";
 
 import type {
@@ -78,6 +79,10 @@ export const apiSlice = createApi({
         body: formData,
       }),
       invalidatesTags: ['User'],
+    }),
+    getUserCount: builder.query<GetUserCountResponse, void>({
+      query: () => 'getUserCount.php',
+      providesTags: ['User'],
     }),
 
     /* --------------- Recipes Endpoint ------------------------*/
@@ -262,6 +267,10 @@ export const apiSlice = createApi({
       query: (resourceId) => `getCulinaryResourceById.php?resourceId=${resourceId}`,
       providesTags: ["Resource"],
     }),
+    getEducationalResources: builder.query<GetResourceResponse, void>({
+      query: () => 'getEducationalResources.php',
+      providesTags: ["Resource"],
+    }),
 
     /* --------------- Resources Endpoint ------------------------*/
     addMessage: builder.mutation<CookbookMutationResponse, FormData>({
@@ -281,6 +290,7 @@ export const {
   useLogoutUserMutation,
   useUpdateProfileMutation,
   useChangePasswordMutation,
+  useGetUserCountQuery,
   useGetTagsQuery,
   useGetCuisinesQuery,
   useAddRecipeMutation,
@@ -310,6 +320,7 @@ export const {
 
   useGetCulinaryResourcesQuery,
   useGetCulinaryResourceByIdQuery,
+  useGetEducationalResourcesQuery,
 
   useAddMessageMutation,
 } = apiSlice;

@@ -43,6 +43,13 @@ export default function ContactUs() {
       return;
     }
 
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email)) {
+      setFormError("Please enter a valid email address!");
+      return;
+    }
+
     try {
       const formData = new FormData();
       formData.append("name", name);

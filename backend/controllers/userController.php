@@ -93,6 +93,58 @@ class userController
         }
     }
 
+    // function login()
+    // {
+    //     try {
+    //         $data = json_decode(file_get_contents("php://input"), true);
+
+    //         if (empty($data['email']) || empty($data['password'])) {
+    //             http_response_code(400);
+    //             echo json_encode(['error' => 'Please enter all fields!']);
+    //             return;
+    //         }
+
+    //         $email = $data['email'];
+    //         $password = $data['password'];
+
+    //         $row = $this->user->fetchUser($email, $password);
+
+    //         if ($row) {
+    //             $lockUntil = $this->user->getLockUntil($email);
+
+    //             if ($lockUntil != null) {
+
+    //             }
+    //             if (password_verify($password, $row['password_hash'])) {
+    //                 $user = [
+    //                     'id' => $row['id'],
+    //                     'name' => $row['name'],
+    //                     'email' => $row['email'],
+    //                     'profile_url' => $row['profile_url'],
+    //                     'bio' => $row['bio'],
+    //                 ];
+    //                 $_SESSION['userId'] = $row['id'];
+    //                 echo json_encode([
+    //                     'success' => true,
+    //                     'message' => "Login Success!",
+    //                     'data' => $user,
+    //                 ]);
+    //                 return;
+    //             } else {
+    //                 http_response_code(409);
+    //                 echo json_encode(['error' => 'Invalid Email or Password!']);
+    //                 return;
+    //             }
+    //         } else {
+    //             http_response_code(400);
+    //             echo json_encode(['error' => 'Invalid Email or Password!']);
+    //             return;
+    //         }
+    //     } catch (Exception $e) {
+    //         http_response_code(500);
+    //         echo json_encode(['error' => 'Unexpected Error Occured: ' . $e->getMessage()]);
+    //     }
+    // }
     function login()
     {
         try {
@@ -109,37 +161,73 @@ class userController
 
             $row = $this->user->fetchUser($email, $password);
 
-            if ($row) {
-                if (password_verify($password, $row['password_hash'])) {
-                    $user = [
+            if (!$row) {
+                http_response_code(400);
+                echo json_encode(['error' => 'Invalid Email or Password!']);
+                return;
+            }
+
+            // --- Step 1: Check if account is locked ---
+            $lockUntil = $row['lock_until']; // timestamp from DB
+            $currentTime = time();
+
+            if ($lockUntil && strtotime($lockUntil) > $currentTime) {
+                http_response_code(403);
+                echo json_encode([
+                    'error' => 'Account temporarily locked. Try again later.',
+                    'unlock_at' => $lockUntil
+                ]);
+                return;
+            }
+
+            // --- Step 2: Verify password ---
+            if (password_verify($password, $row['password_hash'])) {
+                // Successful login → reset failed attempts
+                $this->user->resetFailedAttempts($row['id']);
+
+                $_SESSION['userId'] = $row['id'];
+
+                echo json_encode([
+                    'success' => true,
+                    'message' => "Login Success!",
+                    'data' => [
                         'id' => $row['id'],
                         'name' => $row['name'],
                         'email' => $row['email'],
                         'profile_url' => $row['profile_url'],
-                        'bio' => $row['bio'],
-                    ];
-                    $_SESSION['userId'] = $row['id'];
-                    echo json_encode([
-                        'success' => true,
-                        'message' => "Login Success!",
-                        'data' => $user,
-                    ]);
-                    return;
-                } else {
-                    http_response_code(409);
-                    echo json_encode(['error' => 'Invalid Email or Password!']);
-                    return;
-                }
+                        'bio' => $row['bio']
+                    ]
+                ]);
+                return;
+            }
+
+            // --- Step 3: Password is wrong → increment failed attempts ---
+            $failedAttempts = $row['failed_attempts'] + 1;
+            $lockTimeMinutes = 15; // block for 15 minutes
+            $maxAttempts = 5;
+
+            if ($failedAttempts >= $maxAttempts) {
+                $lockUntilTime = date('Y-m-d H:i:s', strtotime("+$lockTimeMinutes minutes"));
+                $this->user->lockAccount($row['id'], $lockUntilTime);
+                $this->user->resetFailedAttempts($row['id']); // optional: reset counter
+                http_response_code(403);
+                echo json_encode([
+                    'error' => "Account locked due to too many failed attempts. Try again after $lockTimeMinutes minutes."
+                ]);
+                return;
             } else {
-                http_response_code(400);
+                // just increment failed attempts
+                $this->user->updateFailedAttempts($row['id'], $failedAttempts);
+                http_response_code(409);
                 echo json_encode(['error' => 'Invalid Email or Password!']);
                 return;
             }
         } catch (Exception $e) {
             http_response_code(500);
-            echo json_encode(['error' => 'Unexpected Error Occured: ' . $e->getMessage()]);
+            echo json_encode(['error' => 'Unexpected Error Occurred: ' . $e->getMessage()]);
         }
     }
+
 
     function checkSession()
     {
@@ -275,6 +363,17 @@ class userController
     function getusers()
     {
         echo json_encode(['data' => $this->user->getUsers()]);
+    }
+
+    function getUserCount()
+    {
+        $users = $this->user->getUsers();
+        $count = count($users);
+        echo json_encode([
+            'success' => true,
+            'message' => 'Fetched Success.',
+            'data' => $count
+        ]);
     }
 
     function changePassword()

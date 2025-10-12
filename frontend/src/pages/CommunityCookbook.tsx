@@ -3,6 +3,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import AddPostModal from "@/features/cookbook/AddPostModal";
 import { useState } from "react";
@@ -10,8 +16,11 @@ import { useGetCookbookPostsQuery } from "@/api/apiSlice";
 import PostCard from "@/features/cookbook/PostCard";
 import type { Cookbook } from "@/types/cookbook";
 import { useMemo } from "react";
+import { useSelector } from "react-redux";
+import type { RootState } from "@/app/store";
 
 const CommunityCookbook = () => {
+  const { user } = useSelector((state: RootState) => state.auth);
   //handle get posts
   const { data: posts, isLoading, isError, error } = useGetCookbookPostsQuery();
 
@@ -109,13 +118,28 @@ const CommunityCookbook = () => {
           onChange={(e) => setSearch(e.target.value)}
           className="w-full sm:w-1/2 border border-gray-300 shadow-sm rounded-lg focus:border-food focus:ring-2 focus:ring-food/50"
         />
-        <Button
-          className="flex items-center gap-2 cursor-pointer"
-          onClick={handlePost}
-        >
-          <Plus className="w-4 h-4" />
-          Add Post
-        </Button>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span>
+                <Button
+                  className="flex items-center gap-2 cursor-pointer"
+                  onClick={handlePost}
+                  disabled={!user}
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Post
+                </Button>
+              </span>
+            </TooltipTrigger>
+
+            <TooltipContent>
+              {!user
+                ? "You need to log in to create a post."
+                : "Click to share your thoughts!"}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
 
       {/* Tabs */}

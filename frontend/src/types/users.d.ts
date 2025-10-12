@@ -22,4 +22,10 @@ export interface LoginUser {
     password: string,
 }
 
+export interface GetUserCountResponse {
+    success: true,
+    message: string,
+    data: number,
+}
+
 

@@ -135,7 +135,7 @@ export default function HeaderNav() {
                 <NavigationMenuContent>
                   <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
                     <ListItem
-                      to="/resources/educational"
+                      to="/educationalResource"
                       title="Educational Resources"
                     >
                       Learn about cooking techniques, nutrition, and food
@@ -277,7 +277,7 @@ export default function HeaderNav() {
           </li>
           <li>
             <Link
-              to="/community-cookbook"
+              to="/cookbook"
               className="block p-2 rounded hover:bg-accent"
             >
               Community Cookbook
@@ -294,7 +294,7 @@ export default function HeaderNav() {
               <ul className="pl-4 mt-1 space-y-1">
                 <li>
                   <Link
-                    to="/resources/educational"
+                    to="/educationalResource"
                     className="block p-2 rounded hover:bg-accent"
                   >
                     Educational Resources
@@ -302,7 +302,7 @@ export default function HeaderNav() {
                 </li>
                 <li>
                   <Link
-                    to="/resources/culinary"
+                    to="/culinaryResource"
                     className="block p-2 rounded hover:bg-accent"
                   >
                     Culinary Resources
@@ -312,13 +312,13 @@ export default function HeaderNav() {
             </details>
           </li>
           <li>
-            <Link to="/about-us" className="block p-2 rounded hover:bg-accent">
+            <Link to="/aboutUs" className="block p-2 rounded hover:bg-accent">
               About Us
             </Link>
           </li>
           <li>
             <Link
-              to="/contact-us"
+              to="/contactUs"
               className="block p-2 rounded hover:bg-accent"
             >
               Contact Us

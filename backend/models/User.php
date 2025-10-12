@@ -164,4 +164,50 @@ class User
 
         return false;
     }
+
+    public function getLockUntil($email)
+    {
+        try {
+            $this->conn = Connection::connect();
+            $sql = "SELECT lock_until FROM users WHERE email = :em";
+            $this->stmt = $this->conn->prepare($sql);
+            $this->stmt->bindParam(":id", $email, PDO::PARAM_INT);
+            $this->stmt->execute();
+            $row = $this->stmt->fetch(PDO::FETCH_ASSOC);
+
+            return $row['lock_until'] ?? null;
+        } catch (PDOException $e) {
+            error_log("DB Error: " . $e->getMessage());
+            return null;
+        }
+    }
+
+    public function resetFailedAttempts($userId)
+    {
+        $this->conn = Connection::connect();
+        $sql = "UPDATE users SET failed_attempts = 0, lock_until = NULL WHERE id = :id";
+        $this->stmt = $this->conn->prepare($sql);
+        $this->stmt->bindParam(":id", $userId);
+        return $this->stmt->execute();
+    }
+
+    public function updateFailedAttempts($userId, $failedAttempts)
+    {
+        $this->conn = Connection::connect();
+        $sql = "UPDATE users SET failed_attempts = :failed_attempts WHERE id = :id";
+        $this->stmt = $this->conn->prepare($sql);
+        $this->stmt->bindParam(":failed_attempts", $failedAttempts, PDO::PARAM_INT);
+        $this->stmt->bindParam(":id", $userId);
+        return $this->stmt->execute();
+    }
+
+    public function lockAccount($userId, $lockUntilTime)
+    {
+        $this->conn = Connection::connect();
+        $sql = "UPDATE users SET lock_until = :lock_until WHERE id = :id";
+        $this->stmt = $this->conn->prepare($sql);
+        $this->stmt->bindParam(":lock_until", $lockUntilTime);
+        $this->stmt->bindParam(":id", $userId);
+        return $this->stmt->execute();
+    }
 }

@@ -5,6 +5,7 @@ import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
+  TooltipProvider,
 } from "@/components/ui/tooltip";
 import {
   AlertDialog,
@@ -55,13 +56,13 @@ const PostCard = ({ post }: PostCardProps) => {
         } else {
           setUserReacted(false);
         }
-      })
+      });
     }
-  }, [post.reactions, user])
+  }, [post.reactions, user]);
 
   // Toggle reaction
-  const giveReaction = useGiveReaction({postId: post.id});
-  const removeReaction = useRemoveReaction({postId: post.id});
+  const giveReaction = useGiveReaction({ postId: post.id });
+  const removeReaction = useRemoveReaction({ postId: post.id });
   const toggleReaction = () => {
     if (userReacted) {
       // setReaction(reaction - 1);
@@ -105,15 +106,15 @@ const PostCard = ({ post }: PostCardProps) => {
   };
 
   // Handle delete
-  const [ deleteCookbookPost ]  = useDeleteCookbookPostMutation();
-  const handleDelete = async() => {
+  const [deleteCookbookPost] = useDeleteCookbookPostMutation();
+  const handleDelete = async () => {
     try {
       await deleteCookbookPost(post.id).unwrap();
       console.log("Post Deleted!");
     } catch (err) {
       console.error(err);
     }
-  }
+  };
   return (
     <div className="bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow overflow-hidden flex flex-col relative p-4 space-y-3">
       <EditPostModal post={post} open={editOpen} setOpen={handleEdit} />
@@ -130,7 +131,10 @@ const PostCard = ({ post }: PostCardProps) => {
 
         {/* Title with Tooltip */}
         <Tooltip>
-          <TooltipTrigger className="flex-grow min-w-0" onClick={() => navigate(`/cookbook/${post.id}`)}>
+          <TooltipTrigger
+            className="flex-grow min-w-0"
+            onClick={() => navigate(`/cookbook/${post.id}`)}
+          >
             <h2 className="text-lg font-bold truncate text-left cursor-pointer">
               {post.title}
             </h2>
@@ -224,15 +228,40 @@ const PostCard = ({ post }: PostCardProps) => {
           </div>
 
           {/* Reaction Button */}
-          <button
-            onClick={toggleReaction}
-            className={`flex items-center gap-1 px-2 py-1 rounded-full transition cursor-pointer ${reactionBg}`}
-          >
-            <ReactionIcon className={`w-5 h-5 ${reactionColor}`} />
-            <span className={userReacted ? "font-medium" : "text-gray-500"}>
-              {post.reactions.length}
-            </span>
-          </button>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span>
+                  <button
+                    onClick={user ? toggleReaction : undefined}
+                    disabled={!user}
+                    className={`flex items-center gap-1 px-2 py-1 rounded-full transition cursor-pointer ${
+                      user ? reactionBg : "opacity-60 cursor-not-allowed"
+                    }`}
+                  >
+                    <ReactionIcon
+                      className={`w-5 h-5 ${
+                        user ? reactionColor : "text-gray-400"
+                      }`}
+                    />
+                    <span
+                      className={userReacted ? "font-medium" : "text-gray-500"}
+                    >
+                      {post.reactions.length}
+                    </span>
+                  </button>
+                </span>
+              </TooltipTrigger>
+
+              <TooltipContent>
+                {!user
+                  ? "Log in to react to this post."
+                  : userReacted
+                  ? "You’ve reacted! Click again to remove it."
+                  : "Click to react to this post!"}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
       </div>
     </div>

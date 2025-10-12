@@ -29,6 +29,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/app/store";
 import EditPostModal from "@/features/cookbook/EditPostModal";
@@ -306,16 +311,37 @@ const SinglePost = () => {
             </div>
           </div>
 
-          {/* Reaction */}
-          <button
-            onClick={toggleReaction}
-            className={`flex items-center gap-1 px-2 py-1 rounded-full transition cursor-pointer ${reactionBg}`}
-          >
-            <ReactionIcon className={`w-5 h-5 ${reactionColor}`} />
-            <span className={userReacted ? "font-medium" : "text-gray-500"}>
-              {post?.reactions.length}
-            </span>
-          </button>
+          {/* Reaction Button */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span>
+                <button
+                  onClick={toggleReaction}
+                  disabled={!user}
+                  className={`flex items-center gap-1 px-2 py-1 rounded-full transition cursor-pointer ${
+                    !user ? "opacity-60 cursor-not-allowed" : reactionBg
+                  }`}
+                >
+                  <ReactionIcon
+                    className={`w-5 h-5 ${
+                      !user ? "text-gray-400" : reactionColor
+                    }`}
+                  />
+                  <span
+                    className={userReacted ? "font-medium" : "text-gray-500"}
+                  >
+                    {post?.reactions.length}
+                  </span>
+                </button>
+              </span>
+            </TooltipTrigger>
+
+            {!user && (
+              <TooltipContent>
+                <p>Log in to react to this post</p>
+              </TooltipContent>
+            )}
+          </Tooltip>
         </div>
 
         {/* Comments */}
@@ -453,13 +479,26 @@ const SinglePost = () => {
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
               />
-              <Button
-                size="sm"
-                onClick={handleAddComment}
-                disabled={!comment.trim()}
-              >
-                Post
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span>
+                    <Button
+                      size="sm"
+                      onClick={handleAddComment}
+                      disabled={!comment.trim() || !user}
+                      className={!user ? "opacity-60 cursor-not-allowed" : ""}
+                    >
+                      Post
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+
+                {!user && (
+                  <TooltipContent>
+                    <p>Log in to post a comment</p>
+                  </TooltipContent>
+                )}
+              </Tooltip>
             </div>
           </div>
         </div>

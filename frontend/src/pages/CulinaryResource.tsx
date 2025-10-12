@@ -1,27 +1,23 @@
 import { useGetCulinaryResourcesQuery } from "@/api/apiSlice";
-import { format } from "date-fns";
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useNavigate } from "react-router-dom";
-import type { ResourceStep } from "@/types/cookbook";
+import { Download } from "lucide-react";
 
 const CulinaryResource = () => {
-  const { data, isLoading, isError, error } = useGetCulinaryResourcesQuery();
-  const navigate = useNavigate();
+  const { data, isLoading, isError } = useGetCulinaryResourcesQuery();
+  const backendURL = "http://localhost/foodFusionCommunity/backend/public";
 
   if (isLoading) {
     return (
-      <div className="max-w-5xl mx-auto space-y-4 mt-6">
+      <div className="max-w-5xl mx-auto space-y-8 mt-6">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-40 rounded-lg w-full" />
+          <Skeleton key={i} className="h-64 rounded-xl w-full" />
         ))}
       </div>
     );
   }
 
   if (isError) {
-    console.error(error);
     return (
       <p className="text-center mt-10 text-red-500">
         Failed to load culinary resources.
@@ -32,59 +28,45 @@ const CulinaryResource = () => {
   const resources = data?.data || [];
 
   return (
-    <div className="max-w-5xl mx-auto mt-6 space-y-16">
+    <div className="max-w-6xl mx-auto mt-10 space-y-16">
+      <h2 className="text-4xl font-bold text-center mb-10">Culinary Resources</h2>
+
       {resources.map((resource, index) => {
         const isEven = index % 2 === 0;
+        {console.log("Image URL:", backendURL + resource.image_url)}
 
-        // Parse steps JSON
-        let stepsTextPreview = "";
-        try {
-          const steps = JSON.parse(resource.steps);
-          stepsTextPreview = steps
-            .map((step: ResourceStep) => step.text)
-            .join(" ");
-        } catch (err) {
-          console.error("Failed to parse steps for resource", err);
-        }
-
-        const previewText =
-          stepsTextPreview.length > 350
-            ? stepsTextPreview.substring(0, 350) + "..."
-            : stepsTextPreview;
 
         return (
           <div
             key={resource.id}
-            className={`flex flex-col md:flex-row items-center gap-6 ${
+            className={`flex flex-col md:flex-row items-center gap-6 md:gap-12 ${
               isEven ? "md:flex-row" : "md:flex-row-reverse"
             }`}
           >
-            {/* Banner Image */}
-            <img
-              src={resource.banner_image}
-              alt={resource.title}
-              className="w-full md:w-1/2 h-64 object-cover rounded-lg shadow-md"
-            />
+            {/* Image */}
+            <div className="md:w-1/2 w-full rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300">
+              <img
+                // src="http://localhost/foodFusionCommunity/backend/public/uploads/resources/img/classic_french_omelette.webp"
+                src={backendURL + resource.image_url}
+                alt={resource.title}
+                className="w-full h-80 object-cover"
+              />
+            </div>
 
             {/* Content */}
-            <div className="md:w-1/2 flex flex-col gap-4">
-              <h2 className="text-2xl font-bold">{resource.title}</h2>
-              <p className="text-gray-700 line-clamp-5">{previewText}</p>
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-500">
-                  {format(new Date(resource.published_at), "MMM d, yyyy")}
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center gap-2"
-                  onClick={() => navigate(`/culinaryResource/${resource.id}`)}
-                >
-                  Read More <ArrowRight className="w-4 h-4" />
-                </Button>
-              </div>
+            <div className="md:w-1/2 w-full flex flex-col gap-4">
+              <h3 className="text-3xl font-bold">{resource.title}</h3>
+              <p className="text-food line-clamp-5">{resource.content}</p>
+              <Button
+                variant="outline"
+                className="w-max mt-2 flex items-center gap-2 cursor-pointer"
+                onClick={() => window.open(backendURL + resource.file_url, "_blank")}
+              >
+                Download <Download className="w-5 h-5" />
+              </Button>
             </div>
           </div>
+          
         );
       })}
     </div>

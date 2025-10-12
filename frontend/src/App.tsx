@@ -10,9 +10,13 @@ import SingleRecipe from "@/pages/SingleRecipe";
 import CommunityCookbook from "@/pages/CommunityCookbook";
 import SinglePost from "@/pages/SinglePost";
 import CulinaryResource from "@/pages/CulinaryResource";
-import SingleCulinaryResource from "./pages/SingleCulinaryResource";
+import SingleCulinaryResource from "@/pages/SingleCulinaryResource";
+import EducationalResource from "@/pages/EducationalResource";
 import AboutUs from "@/pages/AboutUs";
 import ContactUs from "@/pages/ContactUs";
+import CookiePolicy from "@/pages/CookiePolicy";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import TermsOfService from "@/pages/TermsOfService";
 import { useCheckSessionQuery } from "@/api/apiSlice";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "@/features/user/authSlice";
@@ -50,9 +54,13 @@ function App() {
         <Route path="cookbook" element={<CommunityCookbook />} />
         <Route path="cookbook/:postId" element={<SinglePost />} />
         <Route path="culinaryResource" element={<CulinaryResource />}/>
+        <Route path="educationalResource" element={<EducationalResource />}/>
         <Route path="culinaryResource/:resourceId" element={<SingleCulinaryResource />}/>
         <Route path="aboutUs" element={<AboutUs />}/>
         <Route path="contactUs" element={<ContactUs />}/>
+        <Route path="cookiePolicy" element={<CookiePolicy />}/>
+        <Route path="privacyPolicy" element={<PrivacyPolicy />}/>
+        <Route path="termsOfService" element={<TermsOfService />}/>
 
         <Route element={<ProtectedRoute />}>
           <Route path=":userId" element={<Profile />} />

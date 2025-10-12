@@ -15,6 +15,12 @@ import {
   PaginationPrevious,
   PaginationNext,
 } from "@/components/ui/pagination";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+} from "@/components/ui/tooltip";
 import RecipeSkeleton from "@/features/recipes/RecipeSkeleton";
 import RecipeCard from "@/features/recipes/RecipeCard";
 import { useGetRecipesQuery } from "@/api/apiSlice";
@@ -22,16 +28,10 @@ import { useGetTagsQuery } from "@/api/apiSlice";
 import { useGetCuisinesQuery } from "@/api/apiSlice";
 import type { RootState } from "@/app/store";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import RecipeModal from "@/features/recipes/RecipeModal";
 
 export default function RecipesPage() {
-  const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.auth);
-
-  if (!user) {
-    navigate("/");
-  }
 
   const { data: tags } = useGetTagsQuery();
   const { data: cuisines } = useGetCuisinesQuery();
@@ -89,10 +89,9 @@ export default function RecipesPage() {
   if (isLoading) {
     recipes = <RecipeSkeleton />;
   } else if (isSuccess) {
-    recipes = paginatedRecipes.map(
-      (recipe) =>
-        user && <RecipeCard key={recipe.id} recipe={recipe} user={user} />
-    );
+    recipes = paginatedRecipes.map((recipe) => (
+      <RecipeCard key={recipe.id} recipe={recipe} user={user!} />
+    ));
 
     if (filteredRecipes.length === 0) {
       recipes = (
@@ -136,7 +135,7 @@ export default function RecipesPage() {
 
   const handleShareRecipe = () => {
     setShareOpen(!shareOpen);
-  }
+  };
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 py-6 space-y-8">
@@ -206,12 +205,34 @@ export default function RecipesPage() {
         </Button>
 
         {/* Add Recipe Button */}
-        <Button
+        {/* <Button
           onClick={handleShareRecipe}
           className="bg-food text-white hover:bg-food/90 cursor-pointer"
+          disabled={!user}
         >
           Share Your Recipe
-        </Button>
+        </Button> */}
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span>
+                <Button
+                  onClick={handleShareRecipe}
+                  className="bg-food text-white hover:bg-food/90 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                  disabled={!user}
+                >
+                  Share Your Recipe
+                </Button>
+              </span>
+            </TooltipTrigger>
+
+            {!user && (
+              <TooltipContent className="bg-gray-800 text-white">
+                Please log in to share your recipe
+              </TooltipContent>
+            )}
+          </Tooltip>
+        </TooltipProvider>
       </div>
 
       {/* Recipe Cards Grid */}

@@ -47,10 +47,11 @@ export interface ResourceStep {
 export interface Resource {
   id: string;
   title: string;
+  content: string;
+  image_url: string,
+  file_url: string,
   type: string;
-  banner_image: string;
-  published_at: string;
-  steps: string;
+  created_at: string;
 }
 
 export interface GetResourceResponse {
