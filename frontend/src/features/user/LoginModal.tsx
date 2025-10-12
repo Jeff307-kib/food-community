@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,50 +22,73 @@ interface LoginModalProps {
   register: () => void;
 }
 
-export default function LoginModal({
-  open,
-  setOpen,
-  register,
-}: LoginModalProps) {
+export default function LoginModal({ open, setOpen, register }: LoginModalProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [formError, setFormError] = useState("");
+  const [lockUntil, setLockUntil] = useState<Date | null>(null);
+
+  const dispatch = useDispatch();
+  const [loginUser, { isLoading }] = useLoginUserMutation();
+  const { refetch: refetchSession } = useCheckSessionQuery();
 
   const inputClasses =
     "rounded-lg border border-input focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors";
   const labelClasses = "font-medium text-sm text-foreground";
 
-  //Handle Login
-  const dispatch = useDispatch();
-  const [loginUser, { isLoading }] = useLoginUserMutation();
-  const { refetch: refetchSession } = useCheckSessionQuery();
+  // Compute whether login is currently locked
+  const isLocked = lockUntil && lockUntil > new Date();
+
+  // Optional: countdown timer for UI
+  const [lockCountdown, setLockCountdown] = useState<number>(0);
+  useEffect(() => {
+    if (!isLocked) return;
+    const interval = setInterval(() => {
+      const remaining = Math.max(
+        0,
+        Math.ceil((lockUntil!.getTime() - new Date().getTime()) / 1000)
+      );
+      setLockCountdown(remaining);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [lockUntil, isLocked]);
 
   const handleLogin = async () => {
-    const formData = new FormData();
-
-    formData.append("email", email);
-    formData.append("password", password);
+    if (isLocked) return;
 
     try {
-      const result = await loginUser({
-        email: email,
-        password: password,
-      }).unwrap();
-      console.log("res", result);
+      const result = await loginUser({ email, password }).unwrap();
+
+      // Success: reset fields
       setEmail("");
       setPassword("");
       setFormError("");
+      setLockUntil(null);
+
       dispatch(setCredentials(result.data));
       refetchSession();
       setOpen();
     } catch (err) {
       console.log(err);
+      let message = "Something went wrong! Please try again.";
+
       if (err && typeof err === "object" && "data" in err) {
-        const typedErr = err as { data?: { error?: string } };
-        setFormError(typedErr.data?.error || "Something went wrong!");
-      } else {
-        setFormError("Something went wrong! Please Try Again!");
+        const typedErr = err as { data?: { error?: string; lock_until?: string } };
+        message = typedErr.data?.error || message;
+
+        // If backend sends lock_until timestamp
+        if (typedErr.data?.lock_until) {
+          const lockTime = new Date(typedErr.data.lock_until);
+          setLockUntil(lockTime);
+
+          const remainingMinutes = Math.ceil(
+            (lockTime.getTime() - new Date().getTime()) / 60000
+          );
+          message = `Account temporarily locked. Try again in ${remainingMinutes} minute(s).`;
+        }
       }
+
+      setFormError(message);
     }
   };
 
@@ -82,12 +105,12 @@ export default function LoginModal({
             Log in to continue your journey.
           </DialogDescription>
         </DialogHeader>
-        {formError && <p className="text-destructive">{formError}</p>}
+
+        {formError && <p className="text-destructive text-center mt-2">{formError}</p>}
+
         <div className="mt-6 space-y-4">
           <div className="space-y-1">
-            <Label htmlFor="email" className={labelClasses}>
-              Email
-            </Label>
+            <Label htmlFor="email" className={labelClasses}>Email</Label>
             <Input
               id="email"
               type="email"
@@ -99,9 +122,7 @@ export default function LoginModal({
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="password" className={labelClasses}>
-              Password
-            </Label>
+            <Label htmlFor="password" className={labelClasses}>Password</Label>
             <Input
               id="password"
               type="password"
@@ -111,21 +132,18 @@ export default function LoginModal({
               className={inputClasses}
             />
           </div>
-          {/* <div className="text-right">
-            <Link
-              to="/forgot-password"
-              className="text-sm text-primary hover:underline font-semibold"
-              onClick={() => setOpen(false)}
-            >
-              Forgot password?
-            </Link>
-          </div> */}
         </div>
+
         <Button
-          className="w-full h-12 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+          className="w-full h-12 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors mt-4"
           onClick={handleLogin}
+          disabled={isLoading || !!isLocked}
         >
-          {isLoading ? "Logging In...." : "Log In"}
+          {isLocked
+            ? `Locked (${lockCountdown}s)`
+            : isLoading
+            ? "Logging In..."
+            : "Log In"}
         </Button>
 
         <DialogFooter className="mt-6 flex flex-col items-center gap-3 w-full">

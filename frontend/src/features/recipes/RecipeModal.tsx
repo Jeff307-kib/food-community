@@ -171,7 +171,7 @@ export default function RecipeModal({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!title || !cookTime || !servings || !cuisine || !description) {
+    if (!title || !cookTime || !servings || !cuisine || !description || !image) {
       setFormError("Please fill in all required fields");
       return;
     }
@@ -202,7 +202,12 @@ export default function RecipeModal({
       setOpen(false);
     } catch (err) {
       console.error(err);
-      setFormError("Something went wrong!");
+      if (err && typeof err === "object" && "data" in err) {
+        const typedErr = err as { data?: { error?: string } };
+        setFormError(typedErr.data?.error || "Something went wrong!");
+      } else {
+        setFormError("Something went wrong!");
+      }
     }
   };
 
@@ -486,6 +491,7 @@ export default function RecipeModal({
               accept="image/*"
               onChange={(e) => e.target.files && setImage(e.target.files[0])}
               className={inputClasses}
+              required
             />
           </div>
 

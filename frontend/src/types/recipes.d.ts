@@ -36,13 +36,13 @@ export interface Recipe {
     difficulty: string,
     vegan: boolean,
     servings: number,
-    // ingredients: { name: string; quantity: string }[];
     ingredients: string;
     steps: string,
     notes: string,
     image_url: string,
     created_at: string,
     updated_at: string,
+    favoritesCount: number,
     tags: Tag[] | [],
     user: User,
     rating: Rating[] | [],
@@ -107,3 +107,4 @@ export interface Favorite {
     recipe_id: string,
     created_at: string,
 }
+

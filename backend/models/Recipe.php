@@ -8,7 +8,17 @@ class Recipe
     public function getRecipes()
     {
         $this->conn = Connection::connect();
-        $sql = "SELECT * FROM recipes";
+        $sql = "
+            SELECT 
+                r.*,
+                COUNT(f.id) as favoritesCount
+            FROM recipes r
+            LEFT JOIN users u ON r.user_id = u.id
+            LEFT JOIN recipe_ratings rr ON rr.recipe_id = r.id
+            LEFT JOIN favorite_recipes f ON f.recipe_id = r.id
+            GROUP BY r.id
+            ORDER BY r.created_at DESC;
+        ";
         $this->stmt = $this->conn->prepare($sql);
 
         $this->stmt->execute();
@@ -330,6 +340,37 @@ class Recipe
         $this->stmt->bindParam(":ri", $recipeId);
         $this->stmt->bindParam(":ui", $userId);
         $this->stmt->bindParam(":cm", $comment);
+
+        if ($this->stmt->execute()) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function editComment($comment, $commentId)
+    {
+        $this->conn = Connection::connect();
+
+        $sql = "UPDATE recipe_comments SET comment =  :cm WHERE id = :id";
+        $this->stmt = $this->conn->prepare($sql);
+        $this->stmt->bindParam(":cm", $comment);
+        $this->stmt->bindParam(":id", $commentId);
+
+        if ($this->stmt->execute()) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function deleteComment($commentId)
+    {
+        $this->conn = Connection::connect();
+
+        $sql = "DELETE FROM recipe_comments WHERE id = :id";
+        $this->stmt = $this->conn->prepare($sql);
+        $this->stmt->bindParam(":id", $commentId);
 
         if ($this->stmt->execute()) {
             return true;
