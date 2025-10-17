@@ -159,7 +159,7 @@ class userController
             $email = $data['email'];
             $password = $data['password'];
 
-            $row = $this->user->fetchUser($email, $password);
+            $row = $this->user->fetchUser($email);
 
             if (!$row) {
                 http_response_code(400);
@@ -170,12 +170,13 @@ class userController
             // --- Step 1: Check if account is locked ---
             $lockUntil = $row['lock_until']; // timestamp from DB
             $currentTime = time();
+            $remainingSeconds = strtotime($lockUntil) - $currentTime;
+            $remainingMinutes = floor($remainingSeconds / 60);
 
             if ($lockUntil && strtotime($lockUntil) > $currentTime) {
                 http_response_code(403);
                 echo json_encode([
-                    'error' => 'Account temporarily locked. Try again later.',
-                    'unlock_at' => $lockUntil
+                    'error' => 'Account temporarily locked. Try again after ' . $remainingMinutes . ' minutes.',
                 ]);
                 return;
             }
@@ -209,7 +210,8 @@ class userController
             if ($failedAttempts >= $maxAttempts) {
                 $lockUntilTime = date('Y-m-d H:i:s', strtotime("+$lockTimeMinutes minutes"));
                 $this->user->lockAccount($row['id'], $lockUntilTime);
-                $this->user->resetFailedAttempts($row['id']); // optional: reset counter
+                $this->user->updateFailedAttempts($row['id'], $failedAttempts);
+                 
                 http_response_code(403);
                 echo json_encode([
                     'error' => "Account locked due to too many failed attempts. Try again after $lockTimeMinutes minutes."

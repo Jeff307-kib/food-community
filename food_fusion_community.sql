@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Oct 12, 2025 at 09:35 AM
+-- Generation Time: Oct 17, 2025 at 04:17 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -44,7 +44,8 @@ CREATE TABLE `community_posts` (
 INSERT INTO `community_posts` (`id`, `user_id`, `title`, `content`, `created_at`, `updated_at`, `post_type`) VALUES
 (4, 8, 'Cooking Tip', 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Quidem qui quod ullam tenetur praesentium ratione doloribus, sequi error? Quas impedit odio laboriosam repellat voluptas perferendis beatae officiis magnam nam reiciendis?', '2025-10-04 15:38:22', '2025-10-04 15:38:22', 'Tip'),
 (5, 8, 'Experience of my cooking journey ', 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry\'s standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.\r\n\r\n', '2025-10-04 15:44:31', '2025-10-04 15:44:31', 'Experience'),
-(6, 8, 'How to make Pasta tastier?', 'blah blah blah...\r\n', '2025-10-08 12:13:40', '2025-10-08 12:13:57', 'Question');
+(6, 8, 'How to make Pasta tastier?', 'blah blah blah...\r\n', '2025-10-08 12:13:40', '2025-10-08 12:13:57', 'Question'),
+(9, 14, 'My First Try at Homemade Chicken Shawarma — Totally Worth the Effort!', 'I finally decided to take on a Middle Eastern classic — Chicken Shawarma — and wow, what an experience! The marination alone made my kitchen smell incredible: cumin, coriander, paprika, and lemon all blending together perfectly.\r\n\r\nCooking it was surprisingly straightforward, but the magic happened once I grilled the chicken — smoky, juicy, and full of flavor. The garlic yogurt sauce tied everything together beautifully (though I may have added a little extra garlic... no regrets 😂).\r\n\r\nWrapped it all up in warm pita bread with onions, tomatoes, and parsley — and honestly, it tasted better than takeout. Definitely a recipe I’ll make again!\r\n\r\nIf anyone’s hesitating to try making shawarma at home — do it. It’s easier than it looks and 100% satisfying. 🌯🔥', '2025-10-14 12:58:02', '2025-10-14 12:58:02', 'Experience');
 
 -- --------------------------------------------------------
 
@@ -67,7 +68,8 @@ CREATE TABLE `community_post_comment` (
 INSERT INTO `community_post_comment` (`id`, `user_id`, `community_post_id`, `comment`, `created_at`) VALUES
 (1, 8, 4, 'This is comment. I don\'t think so mate.', '2025-10-08 18:38:48'),
 (3, 9, 4, 'Wow ', '2025-10-09 09:45:45'),
-(4, 8, 5, 'One', '2025-10-09 11:22:42');
+(4, 8, 5, 'One', '2025-10-09 11:22:42'),
+(5, 14, 4, 'Can you tell me more about it, please?', '2025-10-14 12:59:20');
 
 -- --------------------------------------------------------
 
@@ -89,7 +91,8 @@ INSERT INTO `community_post_react` (`id`, `user_id`, `community_post_id`) VALUES
 (3, 9, 4),
 (10, 9, 6),
 (11, 9, 5),
-(12, 9, 4);
+(12, 9, 4),
+(22, 14, 4);
 
 -- --------------------------------------------------------
 
@@ -112,7 +115,8 @@ CREATE TABLE `contact_messages` (
 
 INSERT INTO `contact_messages` (`id`, `name`, `email`, `subject`, `message`, `created_at`) VALUES
 (1, 'Sai', 'wunna@gmail.com', 'tag', 'add more tag', '2025-10-10 00:11:34'),
-(5, 'John', 'd', 'ddddd', 'ddddd', '2025-10-11 12:18:25');
+(5, 'John', 'd', 'ddddd', 'ddddd', '2025-10-11 12:18:25'),
+(6, 'Sai', 'sai@gmail.com', 'Add more Tags and Cuisine Types', 'I want you guys to add more of the tags like drink and beverages. And also more cuisine types. Those are very necessary. I want you guys to do that ASAP.', '2025-10-14 13:18:02');
 
 -- --------------------------------------------------------
 
@@ -205,7 +209,8 @@ INSERT INTO `recipes` (`id`, `user_id`, `cuisine_id`, `title`, `description`, `c
 (12, 11, 15, 'Chocolate Avocado Mousse', 'A rich and creamy chocolate dessert made entirely from plant-based ingredients. Avocados provide a silky texture, while cocoa and a touch of sweetener make it decadently chocolaty. Perfect for a quick vegan dessert that feels gourmet.', 40, 'Medium', 0, 3, '[{\"name\":\"Avocado (ripe)\",\"quantity\":\"1 large\"},{\"name\":\"Unsweetened Cocoa Powder\",\"quantity\":\"3 tbsp\"},{\"name\":\"Maple Syrup\",\"quantity\":\"3-4 tbsp (adjust to taste)\"},{\"name\":\"Vanilla Extract\",\"quantity\":\"1 tsp\"},{\"name\":\"Plant-based milk (almon, oat, soy - to adjust consistency)\",\"quantity\":\"2-3 tbsp\"},{\"name\":\"Salt \",\"quantity\":\"A pinch\"},{\"name\":\"Fresh Berries\",\"quantity\":\"Optional for toppings\"},{\"name\":\"Coconut whipped cream \",\"quantity\":\"Optional for toppings\"},{\"name\":\"Shaved Dark Chocolate or Cocoa nibs\",\"quantity\":\"Optional for toppings\"}]', '[\"Cut the avocado in half, remove the pit, and scoop the flesh into a blender or food processor.\",\"Add cocoa powder, maple syrup, vanilla extract, salt, and 2–3 tbsp plant-based milk to the blender.\",\"Blend until smooth and creamy. Adjust sweetness or milk for desired consistency.\",\"Transfer mousse to serving cups or bowls.\",\"Refrigerate for at least 20–30 minutes to firm up.\",\"Top with fresh berries, coconut whipped cream, or shaved chocolate before serving.\"]', 'Total prep + chilling time: ~30–40 minutes.\r\nUse a very ripe avocado for the smoothest texture.\r\nIf you like it extra rich, add a small square of melted vegan dark chocolate while blending.\r\nKeeps well in the fridge for up to 2 days.', 'uploads/recipes/68e7b796ba6e88.11996815.jpg', '2025-10-09 19:54:38', '2025-10-09 19:54:38'),
 (13, 11, 16, 'Beef Wellington', 'A show-stopping centerpiece dish featuring a tender beef fillet encased in a savory mushroom duxelles and puff pastry. Crispy on the outside, juicy and pink inside — a true test of precision, timing, and skill. Perfect for impressing your community!', 70, 'Hard', 0, 3, '[{\"name\":\"Center-cut Beef Fillet (tenderloin)\",\"quantity\":\"400-500g\"},{\"name\":\"Salt and Pepper \",\"quantity\":\"To Taste\"},{\"name\":\"Olive Oil\",\"quantity\":\"2 tbsp\"},{\"name\":\"Dijon Mustard\",\"quantity\":\"1 tsp\"},{\"name\":\"Mushrooms (button or cremini)\",\"quantity\":\"250g (Finely chopped)\"},{\"name\":\"Small Shallot (minced)\",\"quantity\":\"1\"},{\"name\":\"Garlic (minced)\",\"quantity\":\"1 clove\"},{\"name\":\"Thyme Leaves\",\"quantity\":\"1 tsp\"},{\"name\":\"Prosciutto\",\"quantity\":\"6-8 slices\"},{\"name\":\"Puff Pastry\",\"quantity\":\"1 sheet (enought to wrapp the fillet)\"},{\"name\":\"Egg (beaten, for egg wash)\",\"quantity\":\"1\"},{\"name\":\"Flour \",\"quantity\":\"For dusting\"}]', '[\"Season beef fillet with salt and pepper.\",\"Heat olive oil in a pan over high heat. Sear the fillet on all sides until browned (about 2–3 minutes per side).\",\"Brush fillet with Dijon mustard and let rest for 10 minutes.\",\"Heat olive oil in a pan over medium heat.\",\"Sauté shallots and garlic until fragrant.\",\"Add finely chopped mushrooms and thyme. Cook until all moisture evaporates. Season with salt and pepper. Cool slightly.\",\"Lay prosciutto slices on a sheet of cling film. Spread mushroom duxelles evenly over prosciutto.\",\"Place beef fillet on top and carefully roll using the cling film. Chill in fridge for 10 minutes to set shape.\",\"Roll out puff pastry and wrap the beef roll completely. Seal edges and brush with beaten egg.\",\"Preheat oven to 200°C (390°F).\",\"Place Wellington on a baking tray and brush with more egg wash.\",\"Bake for 25–30 minutes until pastry is golden.\",\"Let rest for 5–10 minutes before slicing.\"]', 'Total time: ~1 hour 15 minutes (including resting/chilling)\r\n\r\nUse a meat thermometer: 50–52°C for medium-rare.\r\n\r\nDon’t rush the mushroom duxelles — drying them out is key to avoid soggy pastry.\r\n\r\nChilling before wrapping in puff pastry keeps the shape tight.', 'uploads/recipes/68e7ba3a0912f3.82936245.jpg', '2025-10-09 20:05:54', '2025-10-09 20:05:54'),
 (14, 9, 2, 'Stir-Fried Garlic Bok Choy with Tofu', 'A quick and healthy Chinese stir-fry featuring tender bok choy, crispy tofu, and aromatic garlic. Light, flavorful, and perfect as a side or main with rice.', 15, 'Easy', 0, 2, '[{\"name\":\"Firm Tofu\",\"quantity\":\"200g (cubed)\"},{\"name\":\"Bok Choy\",\"quantity\":\"1 bunch (about 300g)\"},{\"name\":\"Garlic (minced) \",\"quantity\":\"2 clove\"},{\"name\":\"Soy Sauce\",\"quantity\":\"1tbsp\"},{\"name\":\"Sesame Oil\",\"quantity\":\"1 tsp\"},{\"name\":\"Vegetable Oil\",\"quantity\":\"1 tbsp\"},{\"name\":\"Salt and Pepper\",\"quantity\":\"To Taste\"},{\"name\":\"Chili Flakes or sliced chili for heat\",\"quantity\":\"Optional\"}]', '[\"Pat tofu dry.\",\"Heat vegetable oil in a pan over medium-high heat.\",\"Fry tofu cubes until golden on all sides. Remove and set aside.\",\"In the same pan, add a bit more oil if needed.\",\"Sauté garlic until fragrant.\",\"Add bok choy and stir-fry until just tender, 2–3 minutes.\",\"Return tofu to the pan.\",\"Add soy sauce, sesame oil, salt, and pepper. Toss gently to combine.\",\"Optional: sprinkle chili flakes for a little heat.\"]', 'Total cooking time: ~10–15 minutes\r\n\r\nDon’t overcook bok choy — it should remain slightly crisp.\r\n\r\nFirm tofu works best; silken tofu will fall apart.\r\n\r\nServe immediately with steamed rice or noodles.', 'uploads/recipes/68e7c096721187.41497486.jpg', '2025-10-09 20:33:02', '2025-10-09 20:33:02'),
-(15, 9, 2, 'Peking Duck', 'Peking Duck is a traditional Chinese dish known for its crispy skin, tender meat, and rich aroma. Served with pancakes, hoisin sauce, and scallions, it’s a celebratory dish that showcases the mastery of roasting and flavor layering.', 150, 'Hard', 0, 4, '[{\"name\":\"Whole Duck\",\"quantity\":\"2–2.5 kg\"},{\"name\":\"Maltose Or Honey\",\"quantity\":\"2 Tbsp\"},{\"name\":\"Chinese Five-Spice Powder\",\"quantity\":\"2 Tbsp\"},{\"name\":\"Salt\",\"quantity\":\"1 Tsp\"},{\"name\":\"Rice Vinegar\",\"quantity\":\"2–3 Tbsp\"},{\"name\":\"Soy Sauce\",\"quantity\":\"2–3 Tbsp\"},{\"name\":\"Scallions, Sliced For Garnish\",\"quantity\":\"1 Bunch\"},{\"name\":\"Cucumber, Julienned For Garnish\",\"quantity\":\"1\"},{\"name\":\"Chinese Pancakes (Store-Bought Or Homemade)\",\"quantity\":\"10–12\"},{\"name\":\"Hoisin Sauce\",\"quantity\":\"For Serving\"}]', '[\"Mix five-spice powder and salt. Rub over the duck inside and out.\",\"Brush skin with maltose or honey mixed with a little warm water.\",\"Hang or place duck in a well-ventilated spot (or in front of a fan) to dry overnight. This helps achieve the signature crispy skin.\",\"Preheat oven to 180°C (350°F).\",\"Place duck on a rack in a roasting pan.\",\"Roast for ~1 hour, basting occasionally with the honey/maltose glaze.\",\"Increase oven to 220°C (430°F) for the last 10–15 minutes to crisp the skin.\",\"Warm pancakes according to package instructions.\",\"Slice scallions and cucumber.\",\"Carve crispy duck slices.\",\"Serve with pancakes, hoisin sauce, and garnishes.\",\"Diners assemble their own rolls with duck, sauce, and vegetables.\"]', 'Total time: ~2–2.5 hours (excluding overnight drying)\r\n\r\nDrying the skin overnight is key for crispiness.\r\n\r\nA small torch can be used to crisp the skin further if needed.\r\n\r\nThis dish is as much about presentation as flavor — slicing thinly is crucial.', 'uploads/recipes/68e7c1bab494e4.44038810.jpg', '2025-10-09 20:37:54', '2025-10-09 20:37:54');
+(15, 9, 2, 'Peking Duck', 'Peking Duck is a traditional Chinese dish known for its crispy skin, tender meat, and rich aroma. Served with pancakes, hoisin sauce, and scallions, it’s a celebratory dish that showcases the mastery of roasting and flavor layering.', 150, 'Hard', 0, 4, '[{\"name\":\"Whole Duck\",\"quantity\":\"2–2.5 kg\"},{\"name\":\"Maltose Or Honey\",\"quantity\":\"2 Tbsp\"},{\"name\":\"Chinese Five-Spice Powder\",\"quantity\":\"2 Tbsp\"},{\"name\":\"Salt\",\"quantity\":\"1 Tsp\"},{\"name\":\"Rice Vinegar\",\"quantity\":\"2–3 Tbsp\"},{\"name\":\"Soy Sauce\",\"quantity\":\"2–3 Tbsp\"},{\"name\":\"Scallions, Sliced For Garnish\",\"quantity\":\"1 Bunch\"},{\"name\":\"Cucumber, Julienned For Garnish\",\"quantity\":\"1\"},{\"name\":\"Chinese Pancakes (Store-Bought Or Homemade)\",\"quantity\":\"10–12\"},{\"name\":\"Hoisin Sauce\",\"quantity\":\"For Serving\"}]', '[\"Mix five-spice powder and salt. Rub over the duck inside and out.\",\"Brush skin with maltose or honey mixed with a little warm water.\",\"Hang or place duck in a well-ventilated spot (or in front of a fan) to dry overnight. This helps achieve the signature crispy skin.\",\"Preheat oven to 180°C (350°F).\",\"Place duck on a rack in a roasting pan.\",\"Roast for ~1 hour, basting occasionally with the honey/maltose glaze.\",\"Increase oven to 220°C (430°F) for the last 10–15 minutes to crisp the skin.\",\"Warm pancakes according to package instructions.\",\"Slice scallions and cucumber.\",\"Carve crispy duck slices.\",\"Serve with pancakes, hoisin sauce, and garnishes.\",\"Diners assemble their own rolls with duck, sauce, and vegetables.\"]', 'Total time: ~2–2.5 hours (excluding overnight drying)\r\n\r\nDrying the skin overnight is key for crispiness.\r\n\r\nA small torch can be used to crisp the skin further if needed.\r\n\r\nThis dish is as much about presentation as flavor — slicing thinly is crucial.', 'uploads/recipes/68e7c1bab494e4.44038810.jpg', '2025-10-09 20:37:54', '2025-10-09 20:37:54'),
+(16, 14, 11, 'Chicken Shawarma with Garlic Yogurt Sauce', 'A classic Middle Eastern dish made of marinated chicken cooked to perfection and served with a tangy garlic yogurt sauce inside soft pita bread. Bursting with spices and flavor, it’s a street-food favorite turned gourmet experience.', 40, 'Medium', 0, 3, '[{\"name\":\"Boneless Chicken Thighs (Or Breasts)\",\"quantity\":\"500g\"},{\"name\":\"Olive Oil\",\"quantity\":\"4 Tbsp\"},{\"name\":\"Ground Cumin\",\"quantity\":\"1 Tsp\"},{\"name\":\"Ground Coriander\",\"quantity\":\"1 Tsp\"},{\"name\":\"Paprika\",\"quantity\":\"1 Tsp\"},{\"name\":\"Turmeric\",\"quantity\":\"½ Tsp\"},{\"name\":\"Ground Cinnamon\",\"quantity\":\"½ Tsp\"},{\"name\":\"Garlic, Minced\",\"quantity\":\"3 Cloves\"},{\"name\":\"Juice Of Lemon\",\"quantity\":\"2\"},{\"name\":\"Salt And Pepper\",\"quantity\":\"To Taste\"},{\"name\":\"Plain Greek Yogurt (Or Vegan Yogurt Alternative)\",\"quantity\":\"½ Cup\"},{\"name\":\"Pita Breads Or Flatbreads\",\"quantity\":\"3–4\"},{\"name\":\"Small Red Onion, Sliced\",\"quantity\":\"1\"},{\"name\":\"Tomato, Diced\",\"quantity\":\"1\"},{\"name\":\"Fresh Parsley, Chopped\",\"quantity\":\"As Wanted\"},{\"name\":\"Pickles Or Tahini Drizzle\",\"quantity\":\"Optional\"}]', '[\"Marinate The Chicken (15 Minutes + 1–2 Hours Resting):\",\"Combine olive oil, lemon juice, garlic, and all spices in a bowl.\",\"Add chicken and coat well.\",\"Cover and refrigerate for at least 1 hour (up to overnight).\",\"Cook The Chicken (10–15 Minutes):\",\"Heat a grill pan or skillet over medium-high heat.\",\"Cook chicken 5–7 minutes per side until golden and fully cooked.\",\"Rest for 5 minutes, then slice thinly.\",\"Prepare The Garlic Yogurt Sauce (5 Minutes):\",\"Mix yogurt, garlic, lemon juice, olive oil, and salt. Chill until serving.\",\"Assemble The Shawarma (5 Minutes):\",\"Warm pita bread.\",\"Add sliced chicken, sauce, onion, tomato, and parsley.\",\"Wrap and serve immediately.\"]', 'Total Time: ~30–40 Minutes (Plus Marination)\r\n\r\nFor a smokier flavor, grill the chicken over charcoal.\r\n\r\nCan substitute chicken with lamb, beef, or tofu for variation.\r\n\r\nServe with fries or salad for a complete meal.', 'uploads/recipes/68ede6c499abb9.82929676.jpg', '2025-10-14 12:29:32', '2025-10-14 12:29:32');
 
 -- --------------------------------------------------------
 
@@ -232,7 +237,8 @@ INSERT INTO `recipe_comments` (`id`, `recipe_id`, `user_id`, `comment`, `created
 (4, 9, 8, 'I Love Egg!', '2025-09-26 21:07:35'),
 (5, 8, 8, 'Good', '2025-10-01 12:49:08'),
 (6, 9, 8, 'Great', '2025-10-01 12:49:29'),
-(8, 8, 8, 'This is new comment', '2025-10-08 12:24:16');
+(8, 8, 8, 'This is new comment', '2025-10-08 12:24:16'),
+(9, 15, 14, 'Your Recipe is very Legit. Thanks a lot. I\'ve tried that recipe with my family this weekend.', '2025-10-14 12:45:31');
 
 -- --------------------------------------------------------
 
@@ -256,7 +262,8 @@ INSERT INTO `recipe_ratings` (`id`, `recipe_id`, `user_id`, `rating`, `created_a
 (8, 7, 8, 3, '2025-09-25 11:23:56'),
 (10, 9, 8, 5, '2025-10-08 12:46:36'),
 (11, 7, 9, 5, '2025-09-25 11:25:05'),
-(12, 9, 9, 1, '2025-09-25 11:27:15');
+(12, 9, 9, 1, '2025-09-25 11:27:15'),
+(18, 15, 14, 4, '2025-10-14 12:44:09');
 
 -- --------------------------------------------------------
 
@@ -294,7 +301,10 @@ INSERT INTO `recipe_tags` (`id`, `recipe_id`, `tag_id`) VALUES
 (34, 14, 19),
 (35, 15, 5),
 (36, 15, 11),
-(37, 15, 17);
+(37, 15, 17),
+(38, 16, 5),
+(39, 16, 9),
+(40, 16, 18);
 
 -- --------------------------------------------------------
 
@@ -396,11 +406,13 @@ INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `bio`, `profile_url
 (1, 'Jane', 'jane@gmail.com', '$2y$10$bbUjmnB4CIrKM/Npi8S1Lu6fcM4VsvckJIVJDxXozHnuNzqO6pHE6', 'This is my bio', NULL, 0, NULL, '2025-09-17 13:10:47', '2025-09-20 19:59:02'),
 (2, 'Smith', 'smith@gmail.com', '$2y$10$xwsOjGKaDiac/HlWRT3RjuiklSTSFDsY0dLHF0FWz.kFkpzt8XsXO', NULL, NULL, 0, NULL, '2025-09-17 13:14:19', '2025-09-17 13:14:19'),
 (3, 'Jaden', 'jaden@gmail.com', '$2y$10$7toBQeZJviIv6HnpvVuYwOGDOLRoC1L/lf9jO9lMDZcmIcECToQWm', NULL, 'uploads/profiles/68ca5a439e8329.22151981.png', 0, NULL, '2025-09-17 13:20:43', '2025-09-17 13:20:43'),
-(8, 'Will', 'will@gmail.com', '$2y$10$6mcKY1ON2/Eblcrx2ptvmO24cIWD8aMenW21paoiXs0P6DRrDBUEq', 'What\'s Up Homie! I\'m Will. OG Will !', 'uploads/profiles/68d6a723150074.76910054.jpg', 0, NULL, '2025-09-17 13:57:34', '2025-09-26 21:15:55'),
+(8, 'Will', 'will@gmail.com', '$2y$10$4fs2L8V5ISLRZnmWayQwLeloukkNwaoFFT2dgBORH/ZKcco8mLTai', 'What\'s Up Homie! I\'m Will. OG Will !', 'uploads/profiles/68d6a723150074.76910054.jpg', 0, NULL, '2025-09-17 13:57:34', '2025-09-26 21:15:55'),
 (9, 'Nay Chi (Your Noona)', 'naychi@gmail.com', '$2y$10$QPyBPmKiZCazVjlbG2UCQ.pR2tA8aZl2OPdJLCyaR93xYJMyCIsTK', 'I am you cook! Call me Noonna!!!!', 'uploads/profiles/68cf9eb7491d63.54563988.jpg', 0, NULL, '2025-09-21 13:13:40', '2025-09-21 13:20:15'),
 (10, 'Wunna', 'wunna@gmail.com', '$2y$10$kzZhy3QB3kgItnVTEunqc.5lqKOSo1TmNFD00kElYzw/J/Pk53xs2', NULL, NULL, 0, NULL, '2025-09-23 13:24:29', '2025-09-23 13:24:29'),
 (11, 'Gorden', 'gorden@gmail.com', '$2y$10$kXwy818L5r7jiyUl9haZ4.W.VTbp9VxVD8p1FS2SYtQM6lGdcDLkW', NULL, NULL, 0, NULL, '2025-10-09 19:39:45', '2025-10-09 19:39:45'),
-(12, 'Thae Ei', 'thaethazinei@gmail.com', '$2y$10$LotDIHzcwDOiphkTBqsB3OJtAid.J2QEk4Iybtt6uhB5JYeG4ak7e', '', 'uploads/profiles/68e9f1fad74184.07117393.jpg', 0, NULL, '2025-10-11 12:26:06', '2025-10-11 12:28:18');
+(12, 'Thae Ei', 'thaethazinei@gmail.com', '$2y$10$LotDIHzcwDOiphkTBqsB3OJtAid.J2QEk4Iybtt6uhB5JYeG4ak7e', '', 'uploads/profiles/68e9f1fad74184.07117393.jpg', 0, NULL, '2025-10-11 12:26:06', '2025-10-11 12:28:18'),
+(13, 'Kyaw_Min_Khant', 'kyawminkhant@gmail.com', '$2y$10$n519PzWADkT0N66UrrSBx.wgMyNj6hDn1cwUFg5Jyt2AOHqtnl55m', NULL, NULL, 0, NULL, '2025-10-13 14:35:44', '2025-10-13 14:35:44'),
+(14, 'Mickey', 'mickey@gmail.com', '$2y$10$lJ/VOCfZNokwjNx.7h7hre54meoUvSss1hogBMxHNY4UTrliyxe1q', NULL, NULL, 0, NULL, '2025-10-14 10:17:07', '2025-10-14 10:17:07');
 
 --
 -- Indexes for dumped tables
@@ -507,25 +519,25 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `community_posts`
 --
 ALTER TABLE `community_posts`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `community_post_comment`
 --
 ALTER TABLE `community_post_comment`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `community_post_react`
 --
 ALTER TABLE `community_post_react`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `contact_messages`
 --
 ALTER TABLE `contact_messages`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `cuisines`
@@ -543,25 +555,25 @@ ALTER TABLE `favorite_recipes`
 -- AUTO_INCREMENT for table `recipes`
 --
 ALTER TABLE `recipes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `recipe_comments`
 --
 ALTER TABLE `recipe_comments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `recipe_ratings`
 --
 ALTER TABLE `recipe_ratings`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
 -- AUTO_INCREMENT for table `recipe_tags`
 --
 ALTER TABLE `recipe_tags`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=38;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
 -- AUTO_INCREMENT for table `resources`
@@ -579,7 +591,7 @@ ALTER TABLE `tags`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- Constraints for dumped tables

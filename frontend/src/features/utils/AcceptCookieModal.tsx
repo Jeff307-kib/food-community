@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const COOKIE_NAME = "cookiesAccepted";
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year in seconds
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year 
 
 // Utility to get cookie value
 function getCookie(name: string) {
@@ -44,7 +44,7 @@ export default function AcceptCookieModal() {
     setAnimate(false);
 
     // Remove modal after animation completes
-    setTimeout(() => setShowModal(false), 400); // Match Tailwind transition duration
+    setTimeout(() => setShowModal(false), 400); 
   };
 
   if (!showModal) return null;

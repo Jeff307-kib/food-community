@@ -127,6 +127,7 @@ const SinglePost = () => {
 
     try {
       await addCookbookComment(formData).unwrap();
+      setComment('');
     } catch (err) {
       console.error(err);
     }

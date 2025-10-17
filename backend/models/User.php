@@ -41,7 +41,7 @@ class User
         return false;
     }
 
-    public function fetchUser($email, $password)
+    public function fetchUser($email)
     {
         $this->conn = Connection::connect();
         $sql = "SELECT * FROM users WHERE email = :em";

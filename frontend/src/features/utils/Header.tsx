@@ -173,7 +173,7 @@ export default function HeaderNav() {
             </NavigationMenuList>
           </NavigationMenu>
 
-          {/* Avatar Dropdown */}
+          {/* Desktop Avatar Dropdown */}
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -216,39 +216,47 @@ export default function HeaderNav() {
           )}
         </div>
 
-        {/* Mobile / Tablet Hamburger */}
+        {/* Mobile / Tablet Hamburger & User Menu (FIXED) */}
         <div className="flex md:hidden items-center space-x-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-9 w-9 rounded-full">
-                <Avatar className="h-9 w-9">
-                  <AvatarImage src="/avatars/01.png" alt="@shadcn" />
-                  <AvatarFallback>
-                    <User2Icon className="h-5 w-5" />
-                  </AvatarFallback>
-                </Avatar>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end" forceMount>
-              <DropdownMenuLabel className="font-normal">
-                <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">
-                    {user?.name}
-                  </p>
-                  <p className="text-xs leading-none text-muted-foreground">
-                    {user?.email}
-                  </p>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>
-                <Link to="/profile" className="w-full">
-                  View Profile
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem>Logout</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* Conditional rendering for mobile user/login */}
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-9 w-9 rounded-full">
+                  <Avatar className="h-9 w-9">
+                    <AvatarImage src="/avatars/01.png" alt="@shadcn" />
+                    <AvatarFallback>
+                      <User2Icon className="h-5 w-5" />
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">
+                      {user?.name}
+                    </p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {user?.email}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <Link to="1" className="w-full"> {/* Changed 'to' prop for consistency with desktop */}
+                    View Profile
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={logout}>Logout</DropdownMenuItem> {/* Added onClick={logout} handler */}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button className="cursor-pointer" onClick={handleLogin}>
+              Login
+            </Button>
+          )}
+
           <Button
             variant="ghost"
             onClick={toggleMobileMenu}

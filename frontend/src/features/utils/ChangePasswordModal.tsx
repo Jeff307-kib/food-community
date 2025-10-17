@@ -1,4 +1,3 @@
-// src/features/auth/ChangePasswordModal.tsx
 import { useState } from "react";
 import {
   Dialog,
@@ -38,6 +37,13 @@ export default function ChangePasswordModal({open, setOpen}: Props) {
 
     if (newPassword !== confirmPassword) {
       setError("New password and confirmation do not match!");
+      return;
+    }
+
+    const passwordRegex =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    if (!passwordRegex.test(newPassword)) {
+      setError("Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character!");
       return;
     }
 
