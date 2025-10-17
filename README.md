@@ -60,6 +60,6 @@ http://localhost:5173
 ## Additional Information
 
 Email: will@gmail.com   
-Password: Will@123456
+Password: Will@123
 
 Note: You can use this information to log in and test use the website. 
